@@ -1,5 +1,18 @@
 # Changelog
 
+## v3.2.0
+
+**Breaking changes:**
+- Changed `altitudeKF` feature-enable configuration names
+- Changed `configUSE_ALT_TOF` to `configALT_TOF_DRIVER`
+
+**Improvements:**
+- Added configurable NIS gates to `AHRS_EKF` and `IMU_EKF`
+- Changed matrix inversion in `AHRS_EKF` and `IMU_EKF` to use a faster and more robust SPD variant
+
+**Bugfix:**
+- Fixed the `IMU_EKF_updateVelD` equation
+
 ## v3.1.0
 
 **Improvements:**
