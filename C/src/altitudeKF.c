@@ -227,6 +227,7 @@ void altitudeKF_init(altitudeState_t* altState, float pressGround, float tempGro
 /* Initialize support variables for altitude calculation */
 #if configENABLE_ALTITUDE_KF_APPROX_ALTITUDE_CALCULATION
     (void)tempGround;
+    _alt0 = 0.0f; /* altitudeCalculation() subtracts _alt0: clear it first to get the absolute ISA altitude of the ground */
     _alt0 = altitudeCalculation(pressGround);
 #else
     _inv_pressZeroLevel = 1.0f / pressGround;
@@ -458,6 +459,7 @@ void altitudeKF_updateVelD(altitudeState_t* altState, axis3f_t velocities, axis3
 void altitudeKF_setGround(float pressGround, float tempGround) {
 #if configENABLE_ALTITUDE_KF_APPROX_ALTITUDE_CALCULATION
     (void)tempGround;
+    _alt0 = 0.0f; /* altitudeCalculation() subtracts _alt0: clear it first to get the absolute ISA altitude of the ground */
     _alt0 = altitudeCalculation(pressGround);
 #else
     _inv_pressZeroLevel = 1.0f / pressGround;
