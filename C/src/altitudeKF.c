@@ -90,12 +90,26 @@
 #define configALTITUDE_KF_NMEAS 2U
 #endif
 
+#if configENABLE_ALTITUDE_KF_APPROX_ALTITUDE_CALCULATION
+/* Approximated ISA formula: 16 segments, 50 hPa wide; P0 is the segment lower bound in units of 10 hPa */
+#define ALTITUDE_KF_APPROX_N_SEGMENTS 16U
+#define ALTITUDE_KF_APPROX_P0_TOP     103
+#define ALTITUDE_KF_APPROX_P0_STEP    5
+#endif /* configENABLE_ALTITUDE_KF_APPROX_ALTITUDE_CALCULATION */
+
 /* Private variables ---------------------------------------------------------*/
 /* Gain matrix */
 static matrix_t K;
 
 #if configENABLE_ALTITUDE_KF_APPROX_ALTITUDE_CALCULATION
 static float _alt0; /* Ground altitude ISA */
+
+/* One segment of the approximated ISA formula */
+typedef struct {
+    int32_t h0;  /* Altitude at the segment lower bound */
+    int16_t hs0; /* First-order coefficient */
+    int16_t hs1; /* Second-order coefficient */
+} altitudeApproxSegment_t;
 #else
 static float _inv_pressZeroLevel; /* Ground pressure */
 static float _alt_k1;
@@ -120,6 +134,25 @@ static float altitudeCalculation(float pressure) {
 
 #if configENABLE_ALTITUDE_KF_APPROX_ALTITUDE_CALCULATION
     /* Approximated formula with ISA parameters (t_SL = 15°C, QNH = 101325 Pa) */
+    /* Coefficients, one row per 50 hPa segment, from P0 = 103 (1030 hPa) down to P0 = 28 (280 hPa) */
+    static const altitudeApproxSegment_t s_altApproxSegments[ALTITUDE_KF_APPROX_N_SEGMENTS] = {
+        {-138507, -5252, 311},   /* P0 = 103 */
+        {280531, -5468, 338},    /* P0 = 98 */
+        {717253, -5704, 370},    /* P0 = 93 */
+        {1173421, -5964, 407},   /* P0 = 88 */
+        {1651084, -6252, 450},   /* P0 = 83 */
+        {2152645, -6573, 501},   /* P0 = 78 */
+        {2680954, -6934, 560},   /* P0 = 73 */
+        {3239426, -7342, 632},   /* P0 = 68 */
+        {3832204, -7808, 719},   /* P0 = 63 */
+        {4464387, -8345, 826},   /* P0 = 58 */
+        {5142359, -8972, 960},   /* P0 = 53 */
+        {5874268, -9714, 1131},  /* P0 = 48 */
+        {6670762, -10609, 1354}, /* P0 = 43 */
+        {7546157, -11711, 1654}, /* P0 = 38 */
+        {8520395, -13103, 2072}, /* P0 = 33 */
+        {9622536, -14926, 2682}, /* P0 = 28 */
+    };
     int32_t RP;
     int32_t h0;
     int32_t hs0;
@@ -129,90 +162,22 @@ static float altitudeCalculation(float pressure) {
     int16_t hs1;
     int16_t dP0;
     int8_t P0;
+    uint8_t seg;
 
     RP = (int32_t)(pressure * 800.f);
 
-    if (RP >= 824000) {
-        P0 = 103;
-        h0 = -138507;
-        hs0 = -5252;
-        hs1 = 311;
-    } else if (RP >= 784000) {
-        P0 = 98;
-        h0 = 280531;
-        hs0 = -5468;
-        hs1 = 338;
-    } else if (RP >= 744000) {
-        P0 = 93;
-        h0 = 717253;
-        hs0 = -5704;
-        hs1 = 370;
-    } else if (RP >= 704000) {
-        P0 = 88;
-        h0 = 1173421;
-        hs0 = -5964;
-        hs1 = 407;
-    } else if (RP >= 664000) {
-        P0 = 83;
-        h0 = 1651084;
-        hs0 = -6252;
-        hs1 = 450;
-    } else if (RP >= 624000) {
-        P0 = 78;
-        h0 = 2152645;
-        hs0 = -6573;
-        hs1 = 501;
-    } else if (RP >= 584000) {
-        P0 = 73;
-        h0 = 2680954;
-        hs0 = -6934;
-        hs1 = 560;
-    } else if (RP >= 544000) {
-        P0 = 68;
-        h0 = 3239426;
-        hs0 = -7342;
-        hs1 = 632;
-    } else if (RP >= 504000) {
-        P0 = 63;
-        h0 = 3832204;
-        hs0 = -7808;
-        hs1 = 719;
-    } else if (RP >= 464000) {
-        P0 = 58;
-        h0 = 4464387;
-        hs0 = -8345;
-        hs1 = 826;
-    } else if (RP >= 424000) {
-        P0 = 53;
-        h0 = 5142359;
-        hs0 = -8972;
-        hs1 = 960;
-    } else if (RP >= 384000) {
-        P0 = 48;
-        h0 = 5874268;
-        hs0 = -9714;
-        hs1 = 1131;
-    } else if (RP >= 344000) {
-        P0 = 43;
-        h0 = 6670762;
-        hs0 = -10609;
-        hs1 = 1354;
-    } else if (RP >= 304000) {
-        P0 = 38;
-        h0 = 7546157;
-        hs0 = -11711;
-        hs1 = 1654;
-    } else if (RP >= 264000) {
-        P0 = 33;
-        h0 = 8520395;
-        hs0 = -13103;
-        hs1 = 2072;
+    /* Find the segment: 0 at or above the first lower bound (P0 * 8000), then one every 40000 below it, the last one for anything lower */
+    if (RP >= (ALTITUDE_KF_APPROX_P0_TOP * 8000)) {
+        seg = 0U;
     } else {
-        P0 = 28;
-        h0 = 9622536;
-        hs0 = -14926;
-        hs1 = 2682;
+        int32_t dRP = (ALTITUDE_KF_APPROX_P0_TOP * 8000) - RP;
+        uint32_t idx = ((uint32_t)dRP + 39999U) / 40000U; /* round up: one segment every 5 * 8000 */
+        seg = (idx > (ALTITUDE_KF_APPROX_N_SEGMENTS - 1U)) ? (uint8_t)(ALTITUDE_KF_APPROX_N_SEGMENTS - 1U) : (uint8_t)idx;
     }
+    P0 = (int8_t)(ALTITUDE_KF_APPROX_P0_TOP - ((int32_t)seg * ALTITUDE_KF_APPROX_P0_STEP));
+    h0 = s_altApproxSegments[seg].h0;
+    hs0 = s_altApproxSegments[seg].hs0;
+    hs1 = s_altApproxSegments[seg].hs1;
 
     dP0 = (int16_t)(RP - ((int32_t)P0 * 8000));
     /* cppcheck-suppress misra-c2012-10.1 ; deviation: intentional signed arithmetic right-shift (fixed-point) */
