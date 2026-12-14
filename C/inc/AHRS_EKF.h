@@ -225,7 +225,7 @@ Northern Emisphere positive (pointing down), Southern Emisphere negative (pointi
 #endif
 
 /* Number of elements of the EKF state vector */
-#define AHRS_EKF_STATE_SIZE 12
+#define AHRS_EKF_STATE_SIZE 12U
 
 /* Function prototypes -------------------------------------------------------*/
 

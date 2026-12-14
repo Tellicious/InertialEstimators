@@ -71,18 +71,18 @@ static matrix_t TMP5;
  */
 static void AHRS_EKF_seedCovariance(void) {
     matrixZeros(&_P);
-    ELEM(_P, 0, 0) = configAHRS_EKF_P0_ANGLES_STD * configAHRS_EKF_P0_ANGLES_STD;
-    ELEM(_P, 1, 1) = configAHRS_EKF_P0_ANGLES_STD * configAHRS_EKF_P0_ANGLES_STD;
-    ELEM(_P, 2, 2) = configAHRS_EKF_P0_PSI_STD * configAHRS_EKF_P0_PSI_STD;
-    ELEM(_P, 3, 3) = configAHRS_EKF_P0_VXY_STD * configAHRS_EKF_P0_VXY_STD;
-    ELEM(_P, 4, 4) = configAHRS_EKF_P0_VXY_STD * configAHRS_EKF_P0_VXY_STD;
-    ELEM(_P, 5, 5) = configAHRS_EKF_P0_VZ_STD * configAHRS_EKF_P0_VZ_STD;
-    ELEM(_P, 6, 6) = configAHRS_EKF_P0_C_DAMP_STD * configAHRS_EKF_P0_C_DAMP_STD;
-    ELEM(_P, 7, 7) = configAHRS_EKF_P0_B_AZ_STD * configAHRS_EKF_P0_B_AZ_STD;
-    ELEM(_P, 8, 8) = configAHRS_EKF_P0_INCL_STD * configAHRS_EKF_P0_INCL_STD;
-    ELEM(_P, 9, 9) = configAHRS_EKF_P0_B_G_STD * configAHRS_EKF_P0_B_G_STD;
-    ELEM(_P, 10, 10) = configAHRS_EKF_P0_B_G_STD * configAHRS_EKF_P0_B_G_STD;
-    ELEM(_P, 11, 11) = configAHRS_EKF_P0_B_G_STD * configAHRS_EKF_P0_B_G_STD;
+    _P.data[(0U * AHRS_EKF_STATE_SIZE) + 0U] = configAHRS_EKF_P0_ANGLES_STD * configAHRS_EKF_P0_ANGLES_STD; /* _P(0,0) [0] */
+    _P.data[(1U * AHRS_EKF_STATE_SIZE) + 1U] = configAHRS_EKF_P0_ANGLES_STD * configAHRS_EKF_P0_ANGLES_STD; /* _P(1,1) [13] */
+    _P.data[(2U * AHRS_EKF_STATE_SIZE) + 2U] = configAHRS_EKF_P0_PSI_STD * configAHRS_EKF_P0_PSI_STD;       /* _P(2,2) [26] */
+    _P.data[(3U * AHRS_EKF_STATE_SIZE) + 3U] = configAHRS_EKF_P0_VXY_STD * configAHRS_EKF_P0_VXY_STD;       /* _P(3,3) [39] */
+    _P.data[(4U * AHRS_EKF_STATE_SIZE) + 4U] = configAHRS_EKF_P0_VXY_STD * configAHRS_EKF_P0_VXY_STD;       /* _P(4,4) [52] */
+    _P.data[(5U * AHRS_EKF_STATE_SIZE) + 5U] = configAHRS_EKF_P0_VZ_STD * configAHRS_EKF_P0_VZ_STD;         /* _P(5,5) [65] */
+    _P.data[(6U * AHRS_EKF_STATE_SIZE) + 6U] = configAHRS_EKF_P0_C_DAMP_STD * configAHRS_EKF_P0_C_DAMP_STD; /* _P(6,6) [78] */
+    _P.data[(7U * AHRS_EKF_STATE_SIZE) + 7U] = configAHRS_EKF_P0_B_AZ_STD * configAHRS_EKF_P0_B_AZ_STD;     /* _P(7,7) [91] */
+    _P.data[(8U * AHRS_EKF_STATE_SIZE) + 8U] = configAHRS_EKF_P0_INCL_STD * configAHRS_EKF_P0_INCL_STD;     /* _P(8,8) [104] */
+    _P.data[(9U * AHRS_EKF_STATE_SIZE) + 9U] = configAHRS_EKF_P0_B_G_STD * configAHRS_EKF_P0_B_G_STD;       /* _P(9,9) [117] */
+    _P.data[(10U * AHRS_EKF_STATE_SIZE) + 10U] = configAHRS_EKF_P0_B_G_STD * configAHRS_EKF_P0_B_G_STD;     /* _P(10,10) [130] */
+    _P.data[(11U * AHRS_EKF_STATE_SIZE) + 11U] = configAHRS_EKF_P0_B_G_STD * configAHRS_EKF_P0_B_G_STD;     /* _P(11,11) [143] */
 
     return;
 }
@@ -108,27 +108,27 @@ void AHRS_EKF_init(axis3f_t* angles, axis3f_t* velocities) {
     (void)matrixInit(&TMP4, AHRS_EKF_STATE_SIZE, AHRS_EKF_STATE_SIZE);
     (void)matrixInit(&TMP5, AHRS_EKF_STATE_SIZE, AHRS_EKF_STATE_SIZE);
 
-    ELEM(AHRS_EKF_u, 0, 0) = configAHRS_EKF_PHI0;
-    ELEM(AHRS_EKF_u, 1, 0) = configAHRS_EKF_THETA0;
-    ELEM(AHRS_EKF_u, 2, 0) = configAHRS_EKF_PSI0;
-    ELEM(AHRS_EKF_u, 6, 0) = configAHRS_EKF_C_DAMP0;
-    ELEM(AHRS_EKF_u, 8, 0) = configAHRS_EKF_INCL0;
+    AHRS_EKF_u.data[(0U * 1U) + 0U] = configAHRS_EKF_PHI0;    /* AHRS_EKF_u(0,0) [0] */
+    AHRS_EKF_u.data[(1U * 1U) + 0U] = configAHRS_EKF_THETA0;  /* AHRS_EKF_u(1,0) [1] */
+    AHRS_EKF_u.data[(2U * 1U) + 0U] = configAHRS_EKF_PSI0;    /* AHRS_EKF_u(2,0) [2] */
+    AHRS_EKF_u.data[(6U * 1U) + 0U] = configAHRS_EKF_C_DAMP0; /* AHRS_EKF_u(6,0) [6] */
+    AHRS_EKF_u.data[(8U * 1U) + 0U] = configAHRS_EKF_INCL0;   /* AHRS_EKF_u(8,0) [8] */
 
-    ELEM(_W, 0, 0) = configAHRS_EKF_GXY_NOISE * configAHRS_EKF_LOOP_TIME_S;
-    ELEM(_W, 1, 1) = configAHRS_EKF_GXY_NOISE * configAHRS_EKF_LOOP_TIME_S;
-    ELEM(_W, 2, 2) = configAHRS_EKF_GZ_NOISE * configAHRS_EKF_LOOP_TIME_S;
-    ELEM(_W, 3, 3) = configAHRS_EKF_AZ_NOISE * configAHRS_EKF_LOOP_TIME_S;
-    ELEM(_W, 4, 4) = configAHRS_EKF_C_DAMP_NOISE * configAHRS_EKF_LOOP_TIME_S;
-    ELEM(_W, 5, 5) = configAHRS_EKF_B_AZ_NOISE * configAHRS_EKF_LOOP_TIME_S;
-    ELEM(_W, 6, 6) = configAHRS_EKF_INCL_NOISE * configAHRS_EKF_LOOP_TIME_S;
-    ELEM(_W, 7, 7) = configAHRS_EKF_B_G_NOISE * configAHRS_EKF_LOOP_TIME_S;
-    ELEM(_W, 8, 8) = configAHRS_EKF_B_G_NOISE * configAHRS_EKF_LOOP_TIME_S;
-    ELEM(_W, 9, 9) = configAHRS_EKF_B_G_NOISE * configAHRS_EKF_LOOP_TIME_S;
-    ELEM(_R_acc, 0, 0) = configAHRS_EKF_AXY_NOISE / configAHRS_EKF_LOOP_TIME_S;
-    ELEM(_R_acc, 1, 1) = configAHRS_EKF_AXY_NOISE / configAHRS_EKF_LOOP_TIME_S;
-    ELEM(_R_mag, 0, 0) = configAHRS_EKF_M_NOISE / configAHRS_EKF_MAG_UPDATE_TIME_S;
-    ELEM(_R_mag, 1, 1) = configAHRS_EKF_M_NOISE / configAHRS_EKF_MAG_UPDATE_TIME_S;
-    ELEM(_R_mag, 2, 2) = configAHRS_EKF_M_NOISE / configAHRS_EKF_MAG_UPDATE_TIME_S;
+    _W.data[(0U * 10U) + 0U] = configAHRS_EKF_GXY_NOISE * configAHRS_EKF_LOOP_TIME_S;        /* _W(0,0) [0] */
+    _W.data[(1U * 10U) + 1U] = configAHRS_EKF_GXY_NOISE * configAHRS_EKF_LOOP_TIME_S;        /* _W(1,1) [11] */
+    _W.data[(2U * 10U) + 2U] = configAHRS_EKF_GZ_NOISE * configAHRS_EKF_LOOP_TIME_S;         /* _W(2,2) [22] */
+    _W.data[(3U * 10U) + 3U] = configAHRS_EKF_AZ_NOISE * configAHRS_EKF_LOOP_TIME_S;         /* _W(3,3) [33] */
+    _W.data[(4U * 10U) + 4U] = configAHRS_EKF_C_DAMP_NOISE * configAHRS_EKF_LOOP_TIME_S;     /* _W(4,4) [44] */
+    _W.data[(5U * 10U) + 5U] = configAHRS_EKF_B_AZ_NOISE * configAHRS_EKF_LOOP_TIME_S;       /* _W(5,5) [55] */
+    _W.data[(6U * 10U) + 6U] = configAHRS_EKF_INCL_NOISE * configAHRS_EKF_LOOP_TIME_S;       /* _W(6,6) [66] */
+    _W.data[(7U * 10U) + 7U] = configAHRS_EKF_B_G_NOISE * configAHRS_EKF_LOOP_TIME_S;        /* _W(7,7) [77] */
+    _W.data[(8U * 10U) + 8U] = configAHRS_EKF_B_G_NOISE * configAHRS_EKF_LOOP_TIME_S;        /* _W(8,8) [88] */
+    _W.data[(9U * 10U) + 9U] = configAHRS_EKF_B_G_NOISE * configAHRS_EKF_LOOP_TIME_S;        /* _W(9,9) [99] */
+    _R_acc.data[(0U * 2U) + 0U] = configAHRS_EKF_AXY_NOISE / configAHRS_EKF_LOOP_TIME_S;     /* _R_acc(0,0) [0] */
+    _R_acc.data[(1U * 2U) + 1U] = configAHRS_EKF_AXY_NOISE / configAHRS_EKF_LOOP_TIME_S;     /* _R_acc(1,1) [3] */
+    _R_mag.data[(0U * 3U) + 0U] = configAHRS_EKF_M_NOISE / configAHRS_EKF_MAG_UPDATE_TIME_S; /* _R_mag(0,0) [0] */
+    _R_mag.data[(1U * 3U) + 1U] = configAHRS_EKF_M_NOISE / configAHRS_EKF_MAG_UPDATE_TIME_S; /* _R_mag(1,1) [4] */
+    _R_mag.data[(2U * 3U) + 2U] = configAHRS_EKF_M_NOISE / configAHRS_EKF_MAG_UPDATE_TIME_S; /* _R_mag(2,2) [8] */
 
     _r_vxy = configAHRS_EKF_VXY_NOISE;
     _r_vz = configAHRS_EKF_VZ_NOISE;
@@ -139,17 +139,17 @@ void AHRS_EKF_init(axis3f_t* angles, axis3f_t* velocities) {
     AHRS_EKF_seedCovariance();
 
     /* Set angles */
-    angles->x = ELEM(AHRS_EKF_u, 0, 0);                    //u(0,0) is roll according to IMU ref. frame
-    angles->y = ELEM(AHRS_EKF_u, 1, 0);                    //u(1,0) is pitch according to IMU ref. frame
-    angles->z = fmodf(ELEM(AHRS_EKF_u, 2, 0), constTWOPI); //u(2,0) is yaw according to IMU ref. frame
+    angles->x = AHRS_EKF_u.data[(0U * 1U) + 0U]; /* AHRS_EKF_u(0,0) [0] */                    //u(0,0) is roll according to IMU ref. frame
+    angles->y = AHRS_EKF_u.data[(1U * 1U) + 0U]; /* AHRS_EKF_u(1,0) [1] */                    //u(1,0) is pitch according to IMU ref. frame
+    angles->z = fmodf(AHRS_EKF_u.data[(2U * 1U) + 0U], constTWOPI); /* AHRS_EKF_u(2,0) [2] */ //u(2,0) is yaw according to IMU ref. frame
     if (angles->z < 0.0f) {
         angles->z += constTWOPI;
     }
 
     /* Set velocities */
-    velocities->x = ELEM(AHRS_EKF_u, 3, 0); //u(3,0) is speed along local x axis according to IMU ref. frame
-    velocities->y = ELEM(AHRS_EKF_u, 4, 0); //u(4,0) is speed along local y axis according to IMU ref. frame
-    velocities->z = ELEM(AHRS_EKF_u, 5, 0); //u(5,0) is speed along local z axis according to IMU ref. frame
+    velocities->x = AHRS_EKF_u.data[(3U * 1U) + 0U]; /* AHRS_EKF_u(3,0) [3] */ //u(3,0) is speed along local x axis according to IMU ref. frame
+    velocities->y = AHRS_EKF_u.data[(4U * 1U) + 0U]; /* AHRS_EKF_u(4,0) [4] */ //u(4,0) is speed along local y axis according to IMU ref. frame
+    velocities->z = AHRS_EKF_u.data[(5U * 1U) + 0U]; /* AHRS_EKF_u(5,0) [5] */ //u(5,0) is speed along local z axis according to IMU ref. frame
 
     return;
 }
@@ -158,93 +158,94 @@ void AHRS_EKF_init(axis3f_t* angles, axis3f_t* velocities) {
 void AHRS_EKF_prediction(float az, axis3f_t gyro) {
 
     /* Trig functions */
-    float sPhi = SIN(ELEM(AHRS_EKF_u, 0, 0));
-    float cPhi = COS(ELEM(AHRS_EKF_u, 0, 0));
-    float sTheta = SIN(ELEM(AHRS_EKF_u, 1, 0));
-    float cTheta = COS(ELEM(AHRS_EKF_u, 1, 0));
+    float sPhi = SIN(AHRS_EKF_u.data[(0U * 1U) + 0U]);   /* AHRS_EKF_u(0,0) [0] */
+    float cPhi = COS(AHRS_EKF_u.data[(0U * 1U) + 0U]);   /* AHRS_EKF_u(0,0) [0] */
+    float sTheta = SIN(AHRS_EKF_u.data[(1U * 1U) + 0U]); /* AHRS_EKF_u(1,0) [1] */
+    float cTheta = COS(AHRS_EKF_u.data[(1U * 1U) + 0U]); /* AHRS_EKF_u(1,0) [1] */
     /* Keep cos(pitch) away from zero so that 1 / cos(pitch) stays finite at +-90 degrees of pitch */
     if ((cTheta < configAHRS_EKF_C_THETA_MIN) && (cTheta > -configAHRS_EKF_C_THETA_MIN)) {
         cTheta = (cTheta < 0.0f) ? -configAHRS_EKF_C_THETA_MIN : configAHRS_EKF_C_THETA_MIN;
     }
     float inv_cTheta = 1.0f / cTheta;
     float tTheta = sTheta * inv_cTheta;
-    float pr = gyro.x - ELEM(AHRS_EKF_u, 9, 0);
-    float qr = gyro.y - ELEM(AHRS_EKF_u, 10, 0);
-    float rr = gyro.z - ELEM(AHRS_EKF_u, 11, 0);
+    float pr = gyro.x - AHRS_EKF_u.data[(9U * 1U) + 0U];  /* AHRS_EKF_u(9,0) [9] */
+    float qr = gyro.y - AHRS_EKF_u.data[(10U * 1U) + 0U]; /* AHRS_EKF_u(10,0) [10] */
+    float rr = gyro.z - AHRS_EKF_u.data[(11U * 1U) + 0U]; /* AHRS_EKF_u(11,0) [11] */
     float tmp1 = (sPhi * qr) + (cPhi * rr);
     float tmp2 = (cPhi * qr) - (sPhi * rr);
 
     /* Clamp c_damp to avoid instability */
-    ELEM(AHRS_EKF_u, 6, 0) = CONSTRAIN(ELEM(AHRS_EKF_u, 6, 0), configAHRS_EKF_C_DAMP_MIN, configAHRS_EKF_C_DAMP_MAX);
+    AHRS_EKF_u.data[(6U * 1U) + 0U] =
+        CONSTRAIN(AHRS_EKF_u.data[(6U * 1U) + 0U], configAHRS_EKF_C_DAMP_MIN, configAHRS_EKF_C_DAMP_MAX); /* AHRS_EKF_u(6,0) [6] */
 
     /* A matrix */
     //_A.zeros(); //zeros or not?
-    ELEM(_A, 0, 0) = 1.0f + configAHRS_EKF_LOOP_TIME_S * tmp2 * tTheta;
-    ELEM(_A, 0, 1) = configAHRS_EKF_LOOP_TIME_S * tmp1 * inv_cTheta * inv_cTheta;
-    ELEM(_A, 0, 9) = -configAHRS_EKF_LOOP_TIME_S;
-    ELEM(_A, 0, 10) = -configAHRS_EKF_LOOP_TIME_S * sPhi * tTheta;
-    ELEM(_A, 0, 11) = -configAHRS_EKF_LOOP_TIME_S * cPhi * tTheta;
-    ELEM(_A, 1, 0) = -configAHRS_EKF_LOOP_TIME_S * tmp1;
-    ELEM(_A, 1, 1) = 1.0f;
-    ELEM(_A, 1, 10) = -configAHRS_EKF_LOOP_TIME_S * cPhi;
-    ELEM(_A, 1, 11) = configAHRS_EKF_LOOP_TIME_S * sPhi;
-    ELEM(_A, 2, 0) = configAHRS_EKF_LOOP_TIME_S * tmp2 * inv_cTheta;
-    ELEM(_A, 2, 1) = configAHRS_EKF_LOOP_TIME_S * tmp1 * tTheta * inv_cTheta;
-    ELEM(_A, 2, 2) = 1.0f;
-    ELEM(_A, 2, 10) = -configAHRS_EKF_LOOP_TIME_S * sPhi * inv_cTheta;
-    ELEM(_A, 2, 11) = -configAHRS_EKF_LOOP_TIME_S * cPhi * inv_cTheta;
-    ELEM(_A, 3, 1) = -configAHRS_EKF_LOOP_TIME_S * constG * cTheta;
-    ELEM(_A, 3, 3) = 1.0f - configAHRS_EKF_LOOP_TIME_S * ELEM(AHRS_EKF_u, 6, 0);
-    ELEM(_A, 3, 4) = configAHRS_EKF_LOOP_TIME_S * rr;
-    ELEM(_A, 3, 5) = -configAHRS_EKF_LOOP_TIME_S * qr;
-    ELEM(_A, 3, 6) = -configAHRS_EKF_LOOP_TIME_S * ELEM(AHRS_EKF_u, 3, 0);
-    ELEM(_A, 3, 10) = configAHRS_EKF_LOOP_TIME_S * ELEM(AHRS_EKF_u, 5, 0);
-    ELEM(_A, 3, 11) = -configAHRS_EKF_LOOP_TIME_S * ELEM(AHRS_EKF_u, 4, 0);
-    ELEM(_A, 4, 0) = configAHRS_EKF_LOOP_TIME_S * constG * cPhi * cTheta;
-    ELEM(_A, 4, 1) = -configAHRS_EKF_LOOP_TIME_S * constG * sPhi * sTheta;
-    ELEM(_A, 4, 3) = -configAHRS_EKF_LOOP_TIME_S * rr;
-    ELEM(_A, 4, 4) = 1.0f - configAHRS_EKF_LOOP_TIME_S * ELEM(AHRS_EKF_u, 6, 0);
-    ELEM(_A, 4, 5) = configAHRS_EKF_LOOP_TIME_S * pr;
-    ELEM(_A, 4, 6) = -configAHRS_EKF_LOOP_TIME_S * ELEM(AHRS_EKF_u, 4, 0);
-    ELEM(_A, 4, 9) = -configAHRS_EKF_LOOP_TIME_S * ELEM(AHRS_EKF_u, 5, 0);
-    ELEM(_A, 4, 11) = configAHRS_EKF_LOOP_TIME_S * ELEM(AHRS_EKF_u, 3, 0);
-    ELEM(_A, 5, 0) = -configAHRS_EKF_LOOP_TIME_S * constG * cTheta * sPhi;
-    ELEM(_A, 5, 1) = -configAHRS_EKF_LOOP_TIME_S * constG * cPhi * sTheta;
-    ELEM(_A, 5, 3) = configAHRS_EKF_LOOP_TIME_S * qr;
-    ELEM(_A, 5, 4) = -configAHRS_EKF_LOOP_TIME_S * pr;
-    ELEM(_A, 5, 5) = 1.0f;
-    ELEM(_A, 5, 7) = -configAHRS_EKF_LOOP_TIME_S;
-    ELEM(_A, 5, 9) = configAHRS_EKF_LOOP_TIME_S * ELEM(AHRS_EKF_u, 4, 0);
-    ELEM(_A, 5, 10) = -configAHRS_EKF_LOOP_TIME_S * ELEM(AHRS_EKF_u, 3, 0);
-    ELEM(_A, 6, 6) = 1.0f;
-    ELEM(_A, 7, 7) = 1.0f;
-    ELEM(_A, 8, 8) = 1.0f;
-    ELEM(_A, 9, 9) = 1.0f;
-    ELEM(_A, 10, 10) = 1.0f;
-    ELEM(_A, 11, 11) = 1.0f;
+    _A.data[(0U * AHRS_EKF_STATE_SIZE) + 0U] = 1.0f + configAHRS_EKF_LOOP_TIME_S * tmp2 * tTheta;                   /* _A(0,0) [0] */
+    _A.data[(0U * AHRS_EKF_STATE_SIZE) + 1U] = configAHRS_EKF_LOOP_TIME_S * tmp1 * inv_cTheta * inv_cTheta;         /* _A(0,1) [1] */
+    _A.data[(0U * AHRS_EKF_STATE_SIZE) + 9U] = -configAHRS_EKF_LOOP_TIME_S;                                         /* _A(0,9) [9] */
+    _A.data[(0U * AHRS_EKF_STATE_SIZE) + 10U] = -configAHRS_EKF_LOOP_TIME_S * sPhi * tTheta;                        /* _A(0,10) [10] */
+    _A.data[(0U * AHRS_EKF_STATE_SIZE) + 11U] = -configAHRS_EKF_LOOP_TIME_S * cPhi * tTheta;                        /* _A(0,11) [11] */
+    _A.data[(1U * AHRS_EKF_STATE_SIZE) + 0U] = -configAHRS_EKF_LOOP_TIME_S * tmp1;                                  /* _A(1,0) [12] */
+    _A.data[(1U * AHRS_EKF_STATE_SIZE) + 1U] = 1.0f;                                                                /* _A(1,1) [13] */
+    _A.data[(1U * AHRS_EKF_STATE_SIZE) + 10U] = -configAHRS_EKF_LOOP_TIME_S * cPhi;                                 /* _A(1,10) [22] */
+    _A.data[(1U * AHRS_EKF_STATE_SIZE) + 11U] = configAHRS_EKF_LOOP_TIME_S * sPhi;                                  /* _A(1,11) [23] */
+    _A.data[(2U * AHRS_EKF_STATE_SIZE) + 0U] = configAHRS_EKF_LOOP_TIME_S * tmp2 * inv_cTheta;                      /* _A(2,0) [24] */
+    _A.data[(2U * AHRS_EKF_STATE_SIZE) + 1U] = configAHRS_EKF_LOOP_TIME_S * tmp1 * tTheta * inv_cTheta;             /* _A(2,1) [25] */
+    _A.data[(2U * AHRS_EKF_STATE_SIZE) + 2U] = 1.0f;                                                                /* _A(2,2) [26] */
+    _A.data[(2U * AHRS_EKF_STATE_SIZE) + 10U] = -configAHRS_EKF_LOOP_TIME_S * sPhi * inv_cTheta;                    /* _A(2,10) [34] */
+    _A.data[(2U * AHRS_EKF_STATE_SIZE) + 11U] = -configAHRS_EKF_LOOP_TIME_S * cPhi * inv_cTheta;                    /* _A(2,11) [35] */
+    _A.data[(3U * AHRS_EKF_STATE_SIZE) + 1U] = -configAHRS_EKF_LOOP_TIME_S * constG * cTheta;                       /* _A(3,1) [37] */
+    _A.data[(3U * AHRS_EKF_STATE_SIZE) + 3U] = 1.0f - configAHRS_EKF_LOOP_TIME_S * AHRS_EKF_u.data[(6U * 1U) + 0U]; /* _A(3,3) [39], AHRS_EKF_u(6,0) [6] */
+    _A.data[(3U * AHRS_EKF_STATE_SIZE) + 4U] = configAHRS_EKF_LOOP_TIME_S * rr;                                     /* _A(3,4) [40] */
+    _A.data[(3U * AHRS_EKF_STATE_SIZE) + 5U] = -configAHRS_EKF_LOOP_TIME_S * qr;                                    /* _A(3,5) [41] */
+    _A.data[(3U * AHRS_EKF_STATE_SIZE) + 6U] = -configAHRS_EKF_LOOP_TIME_S * AHRS_EKF_u.data[(3U * 1U) + 0U];       /* _A(3,6) [42], AHRS_EKF_u(3,0) [3] */
+    _A.data[(3U * AHRS_EKF_STATE_SIZE) + 10U] = configAHRS_EKF_LOOP_TIME_S * AHRS_EKF_u.data[(5U * 1U) + 0U];       /* _A(3,10) [46], AHRS_EKF_u(5,0) [5] */
+    _A.data[(3U * AHRS_EKF_STATE_SIZE) + 11U] = -configAHRS_EKF_LOOP_TIME_S * AHRS_EKF_u.data[(4U * 1U) + 0U];      /* _A(3,11) [47], AHRS_EKF_u(4,0) [4] */
+    _A.data[(4U * AHRS_EKF_STATE_SIZE) + 0U] = configAHRS_EKF_LOOP_TIME_S * constG * cPhi * cTheta;                 /* _A(4,0) [48] */
+    _A.data[(4U * AHRS_EKF_STATE_SIZE) + 1U] = -configAHRS_EKF_LOOP_TIME_S * constG * sPhi * sTheta;                /* _A(4,1) [49] */
+    _A.data[(4U * AHRS_EKF_STATE_SIZE) + 3U] = -configAHRS_EKF_LOOP_TIME_S * rr;                                    /* _A(4,3) [51] */
+    _A.data[(4U * AHRS_EKF_STATE_SIZE) + 4U] = 1.0f - configAHRS_EKF_LOOP_TIME_S * AHRS_EKF_u.data[(6U * 1U) + 0U]; /* _A(4,4) [52], AHRS_EKF_u(6,0) [6] */
+    _A.data[(4U * AHRS_EKF_STATE_SIZE) + 5U] = configAHRS_EKF_LOOP_TIME_S * pr;                                     /* _A(4,5) [53] */
+    _A.data[(4U * AHRS_EKF_STATE_SIZE) + 6U] = -configAHRS_EKF_LOOP_TIME_S * AHRS_EKF_u.data[(4U * 1U) + 0U];       /* _A(4,6) [54], AHRS_EKF_u(4,0) [4] */
+    _A.data[(4U * AHRS_EKF_STATE_SIZE) + 9U] = -configAHRS_EKF_LOOP_TIME_S * AHRS_EKF_u.data[(5U * 1U) + 0U];       /* _A(4,9) [57], AHRS_EKF_u(5,0) [5] */
+    _A.data[(4U * AHRS_EKF_STATE_SIZE) + 11U] = configAHRS_EKF_LOOP_TIME_S * AHRS_EKF_u.data[(3U * 1U) + 0U];       /* _A(4,11) [59], AHRS_EKF_u(3,0) [3] */
+    _A.data[(5U * AHRS_EKF_STATE_SIZE) + 0U] = -configAHRS_EKF_LOOP_TIME_S * constG * cTheta * sPhi;                /* _A(5,0) [60] */
+    _A.data[(5U * AHRS_EKF_STATE_SIZE) + 1U] = -configAHRS_EKF_LOOP_TIME_S * constG * cPhi * sTheta;                /* _A(5,1) [61] */
+    _A.data[(5U * AHRS_EKF_STATE_SIZE) + 3U] = configAHRS_EKF_LOOP_TIME_S * qr;                                     /* _A(5,3) [63] */
+    _A.data[(5U * AHRS_EKF_STATE_SIZE) + 4U] = -configAHRS_EKF_LOOP_TIME_S * pr;                                    /* _A(5,4) [64] */
+    _A.data[(5U * AHRS_EKF_STATE_SIZE) + 5U] = 1.0f;                                                                /* _A(5,5) [65] */
+    _A.data[(5U * AHRS_EKF_STATE_SIZE) + 7U] = -configAHRS_EKF_LOOP_TIME_S;                                         /* _A(5,7) [67] */
+    _A.data[(5U * AHRS_EKF_STATE_SIZE) + 9U] = configAHRS_EKF_LOOP_TIME_S * AHRS_EKF_u.data[(4U * 1U) + 0U];        /* _A(5,9) [69], AHRS_EKF_u(4,0) [4] */
+    _A.data[(5U * AHRS_EKF_STATE_SIZE) + 10U] = -configAHRS_EKF_LOOP_TIME_S * AHRS_EKF_u.data[(3U * 1U) + 0U];      /* _A(5,10) [70], AHRS_EKF_u(3,0) [3] */
+    _A.data[(6U * AHRS_EKF_STATE_SIZE) + 6U] = 1.0f;                                                                /* _A(6,6) [78] */
+    _A.data[(7U * AHRS_EKF_STATE_SIZE) + 7U] = 1.0f;                                                                /* _A(7,7) [91] */
+    _A.data[(8U * AHRS_EKF_STATE_SIZE) + 8U] = 1.0f;                                                                /* _A(8,8) [104] */
+    _A.data[(9U * AHRS_EKF_STATE_SIZE) + 9U] = 1.0f;                                                                /* _A(9,9) [117] */
+    _A.data[(10U * AHRS_EKF_STATE_SIZE) + 10U] = 1.0f;                                                              /* _A(10,10) [130] */
+    _A.data[(11U * AHRS_EKF_STATE_SIZE) + 11U] = 1.0f;                                                              /* _A(11,11) [143] */
 
     /* B matrix */
     //_B.zeros(); //zeros or not?
-    ELEM(_B, 0, 0) = 1.0f;
-    ELEM(_B, 0, 1) = sPhi * tTheta;
-    ELEM(_B, 0, 2) = cPhi * tTheta;
-    ELEM(_B, 1, 1) = cPhi;
-    ELEM(_B, 1, 2) = -sPhi;
-    ELEM(_B, 2, 1) = sPhi * inv_cTheta;
-    ELEM(_B, 2, 2) = cPhi * inv_cTheta;
-    ELEM(_B, 3, 1) = -ELEM(AHRS_EKF_u, 5, 0);
-    ELEM(_B, 3, 2) = ELEM(AHRS_EKF_u, 4, 0);
-    ELEM(_B, 4, 0) = ELEM(AHRS_EKF_u, 5, 0);
-    ELEM(_B, 4, 2) = -ELEM(AHRS_EKF_u, 3, 0);
-    ELEM(_B, 5, 0) = -ELEM(AHRS_EKF_u, 4, 0);
-    ELEM(_B, 5, 1) = ELEM(AHRS_EKF_u, 3, 0);
-    ELEM(_B, 5, 3) = 1.0f;
-    ELEM(_B, 6, 4) = 1.0f;
-    ELEM(_B, 7, 5) = 1.0f;
-    ELEM(_B, 8, 6) = 1.0f;
-    ELEM(_B, 9, 7) = 1.0f;
-    ELEM(_B, 10, 8) = 1.0f;
-    ELEM(_B, 11, 9) = 1.0f;
+    _B.data[(0U * 10U) + 0U] = 1.0f;                             /* _B(0,0) [0] */
+    _B.data[(0U * 10U) + 1U] = sPhi * tTheta;                    /* _B(0,1) [1] */
+    _B.data[(0U * 10U) + 2U] = cPhi * tTheta;                    /* _B(0,2) [2] */
+    _B.data[(1U * 10U) + 1U] = cPhi;                             /* _B(1,1) [11] */
+    _B.data[(1U * 10U) + 2U] = -sPhi;                            /* _B(1,2) [12] */
+    _B.data[(2U * 10U) + 1U] = sPhi * inv_cTheta;                /* _B(2,1) [21] */
+    _B.data[(2U * 10U) + 2U] = cPhi * inv_cTheta;                /* _B(2,2) [22] */
+    _B.data[(3U * 10U) + 1U] = -AHRS_EKF_u.data[(5U * 1U) + 0U]; /* _B(3,1) [31], AHRS_EKF_u(5,0) [5] */
+    _B.data[(3U * 10U) + 2U] = AHRS_EKF_u.data[(4U * 1U) + 0U];  /* _B(3,2) [32], AHRS_EKF_u(4,0) [4] */
+    _B.data[(4U * 10U) + 0U] = AHRS_EKF_u.data[(5U * 1U) + 0U];  /* _B(4,0) [40], AHRS_EKF_u(5,0) [5] */
+    _B.data[(4U * 10U) + 2U] = -AHRS_EKF_u.data[(3U * 1U) + 0U]; /* _B(4,2) [42], AHRS_EKF_u(3,0) [3] */
+    _B.data[(5U * 10U) + 0U] = -AHRS_EKF_u.data[(4U * 1U) + 0U]; /* _B(5,0) [50], AHRS_EKF_u(4,0) [4] */
+    _B.data[(5U * 10U) + 1U] = AHRS_EKF_u.data[(3U * 1U) + 0U];  /* _B(5,1) [51], AHRS_EKF_u(3,0) [3] */
+    _B.data[(5U * 10U) + 3U] = 1.0f;                             /* _B(5,3) [53] */
+    _B.data[(6U * 10U) + 4U] = 1.0f;                             /* _B(6,4) [64] */
+    _B.data[(7U * 10U) + 5U] = 1.0f;                             /* _B(7,5) [75] */
+    _B.data[(8U * 10U) + 6U] = 1.0f;                             /* _B(8,6) [86] */
+    _B.data[(9U * 10U) + 7U] = 1.0f;                             /* _B(9,7) [97] */
+    _B.data[(10U * 10U) + 8U] = 1.0f;                            /* _B(10,8) [108] */
+    _B.data[(11U * 10U) + 9U] = 1.0f;                            /* _B(11,9) [119] */
 
     /* Predicted P matrix */
     //P_m = A * P_p * (~A) + B * W * (~B);
@@ -257,19 +258,23 @@ void AHRS_EKF_prediction(float az, axis3f_t gyro) {
     matrixAdd(&TMP4, &_P, &_P);
 
     /* Predict state */
-    ELEM(AHRS_EKF_u, 0, 0) += configAHRS_EKF_LOOP_TIME_S * (pr + (tmp1 * tTheta));
-    ELEM(AHRS_EKF_u, 1, 0) += configAHRS_EKF_LOOP_TIME_S * tmp2;
-    ELEM(AHRS_EKF_u, 2, 0) += configAHRS_EKF_LOOP_TIME_S * tmp1 * inv_cTheta;
-    float delta_u3 = configAHRS_EKF_LOOP_TIME_S
-                     * ((ELEM(AHRS_EKF_u, 4, 0) * rr) - (ELEM(AHRS_EKF_u, 5, 0) * qr) - (ELEM(AHRS_EKF_u, 6, 0) * ELEM(AHRS_EKF_u, 3, 0)) - (constG * sTheta));
+    AHRS_EKF_u.data[(0U * 1U) + 0U] += configAHRS_EKF_LOOP_TIME_S * (pr + (tmp1 * tTheta)); /* AHRS_EKF_u(0,0) [0] */
+    AHRS_EKF_u.data[(1U * 1U) + 0U] += configAHRS_EKF_LOOP_TIME_S * tmp2;                   /* AHRS_EKF_u(1,0) [1] */
+    AHRS_EKF_u.data[(2U * 1U) + 0U] += configAHRS_EKF_LOOP_TIME_S * tmp1 * inv_cTheta;      /* AHRS_EKF_u(2,0) [2] */
+    float delta_u3 =
+        configAHRS_EKF_LOOP_TIME_S
+        * ((AHRS_EKF_u.data[(4U * 1U) + 0U] * rr) - (AHRS_EKF_u.data[(5U * 1U) + 0U] * qr) - (AHRS_EKF_u.data[(6U * 1U) + 0U] * AHRS_EKF_u.data[(3U * 1U) + 0U])
+           - (constG * sTheta)); /* AHRS_EKF_u(4,0) [4], AHRS_EKF_u(5,0) [5], AHRS_EKF_u(6,0) [6], AHRS_EKF_u(3,0) [3] */
     float delta_u4 =
         configAHRS_EKF_LOOP_TIME_S
-        * ((ELEM(AHRS_EKF_u, 5, 0) * pr) - (ELEM(AHRS_EKF_u, 3, 0) * rr) - (ELEM(AHRS_EKF_u, 6, 0) * ELEM(AHRS_EKF_u, 4, 0)) + (constG * sPhi * cTheta));
-    float delta_u5 =
-        configAHRS_EKF_LOOP_TIME_S * (az - ELEM(AHRS_EKF_u, 7, 0) + (constG * cPhi * cTheta) + (qr * ELEM(AHRS_EKF_u, 3, 0)) - (pr * ELEM(AHRS_EKF_u, 4, 0)));
-    ELEM(AHRS_EKF_u, 3, 0) += delta_u3;
-    ELEM(AHRS_EKF_u, 4, 0) += delta_u4;
-    ELEM(AHRS_EKF_u, 5, 0) += delta_u5;
+        * ((AHRS_EKF_u.data[(5U * 1U) + 0U] * pr) - (AHRS_EKF_u.data[(3U * 1U) + 0U] * rr) - (AHRS_EKF_u.data[(6U * 1U) + 0U] * AHRS_EKF_u.data[(4U * 1U) + 0U])
+           + (constG * sPhi * cTheta)); /* AHRS_EKF_u(5,0) [5], AHRS_EKF_u(3,0) [3], AHRS_EKF_u(6,0) [6], AHRS_EKF_u(4,0) [4] */
+    float delta_u5 = configAHRS_EKF_LOOP_TIME_S
+                     * (az - AHRS_EKF_u.data[(7U * 1U) + 0U] + (constG * cPhi * cTheta) + (qr * AHRS_EKF_u.data[(3U * 1U) + 0U])
+                        - (pr * AHRS_EKF_u.data[(4U * 1U) + 0U])); /* AHRS_EKF_u(7,0) [7], AHRS_EKF_u(3,0) [3], AHRS_EKF_u(4,0) [4] */
+    AHRS_EKF_u.data[(3U * 1U) + 0U] += delta_u3;                   /* AHRS_EKF_u(3,0) [3] */
+    AHRS_EKF_u.data[(4U * 1U) + 0U] += delta_u4;                   /* AHRS_EKF_u(4,0) [4] */
+    AHRS_EKF_u.data[(5U * 1U) + 0U] += delta_u5;                   /* AHRS_EKF_u(5,0) [5] */
     /*ELEM(AHRS_EKF_u, 6,0) += 0;
      ELEM(AHRS_EKF_u, 7,0) += 0;
      ELEM(AHRS_EKF_u, 8,0) += 0;
@@ -287,14 +292,16 @@ void AHRS_EKF_updateAccel(axis3f_t* angles, axis3f_t* velocities, axis3f_t accel
 
     /* C matrix */
     //_C.zeros(); //zeros or not?
-    ELEM(_C_acc, 0, 3) = -ELEM(AHRS_EKF_u, 6, 0);
-    ELEM(_C_acc, 0, 6) = -ELEM(AHRS_EKF_u, 3, 0);
-    ELEM(_C_acc, 1, 4) = -ELEM(AHRS_EKF_u, 6, 0);
-    ELEM(_C_acc, 1, 6) = -ELEM(AHRS_EKF_u, 4, 0);
+    _C_acc.data[(0U * AHRS_EKF_STATE_SIZE) + 3U] = -AHRS_EKF_u.data[(6U * 1U) + 0U]; /* _C_acc(0,3) [3], AHRS_EKF_u(6,0) [6] */
+    _C_acc.data[(0U * AHRS_EKF_STATE_SIZE) + 6U] = -AHRS_EKF_u.data[(3U * 1U) + 0U]; /* _C_acc(0,6) [6], AHRS_EKF_u(3,0) [3] */
+    _C_acc.data[(1U * AHRS_EKF_STATE_SIZE) + 4U] = -AHRS_EKF_u.data[(6U * 1U) + 0U]; /* _C_acc(1,4) [16], AHRS_EKF_u(6,0) [6] */
+    _C_acc.data[(1U * AHRS_EKF_STATE_SIZE) + 6U] = -AHRS_EKF_u.data[(4U * 1U) + 0U]; /* _C_acc(1,6) [18], AHRS_EKF_u(4,0) [4] */
 
     /* Delta measures */
-    ELEM(deltaM, 0, 0) = accel.x + ELEM(AHRS_EKF_u, 6, 0) * ELEM(AHRS_EKF_u, 3, 0);
-    ELEM(deltaM, 1, 0) = accel.y + ELEM(AHRS_EKF_u, 6, 0) * ELEM(AHRS_EKF_u, 4, 0);
+    deltaM.data[(0U * 1U) + 0U] =
+        accel.x + AHRS_EKF_u.data[(6U * 1U) + 0U] * AHRS_EKF_u.data[(3U * 1U) + 0U]; /* deltaM(0,0) [0], AHRS_EKF_u(6,0) [6], AHRS_EKF_u(3,0) [3] */
+    deltaM.data[(1U * 1U) + 0U] =
+        accel.y + AHRS_EKF_u.data[(6U * 1U) + 0U] * AHRS_EKF_u.data[(4U * 1U) + 0U]; /* deltaM(1,0) [1], AHRS_EKF_u(6,0) [6], AHRS_EKF_u(4,0) [4] */
 
     /* Gain matrix K */
     //_M = QuadProd(_C, _P) + _R;
@@ -305,9 +312,10 @@ void AHRS_EKF_updateAccel(axis3f_t* angles, axis3f_t* velocities, axis3f_t accel
     (void)matrixInversed_SPD(&_M, &TMP2); //TMP2 contains (!_M)
 
     /* Innovation gate on NIS = νᵀM⁻¹ν */
-    float d0 = ELEM(deltaM, 0, 0);
-    float d1 = ELEM(deltaM, 1, 0);
-    float nis = (d0 * ((ELEM(TMP2, 0, 0) * d0) + (ELEM(TMP2, 0, 1) * d1))) + (d1 * ((ELEM(TMP2, 1, 0) * d0) + (ELEM(TMP2, 1, 1) * d1)));
+    float d0 = deltaM.data[(0U * 1U) + 0U]; /* deltaM(0,0) [0] */
+    float d1 = deltaM.data[(1U * 1U) + 0U]; /* deltaM(1,0) [1] */
+    float nis = (d0 * ((TMP2.data[(0U * 2U) + 0U] * d0) + (TMP2.data[(0U * 2U) + 1U] * d1)))
+                + (d1 * ((TMP2.data[(1U * 2U) + 0U] * d0) + (TMP2.data[(1U * 2U) + 1U] * d1))); /* TMP2(0,0) [0], TMP2(0,1) [1], TMP2(1,0) [2], TMP2(1,1) [3] */
     if (nis <= configAHRS_EKF_NIS_GATE_2DOF) {
         matrixMult(&TMP1, &TMP2, &_K);
 
@@ -326,17 +334,17 @@ void AHRS_EKF_updateAccel(axis3f_t* angles, axis3f_t* velocities, axis3f_t accel
     }
 
     /* Set angles */
-    angles->x = ELEM(AHRS_EKF_u, 0, 0);                    //u(0,0) is roll according to IMU ref. frame
-    angles->y = ELEM(AHRS_EKF_u, 1, 0);                    //u(1,0) is pitch according to IMU ref. frame
-    angles->z = fmodf(ELEM(AHRS_EKF_u, 2, 0), constTWOPI); //u(2,0) is yaw according to IMU ref. frame
+    angles->x = AHRS_EKF_u.data[(0U * 1U) + 0U]; /* AHRS_EKF_u(0,0) [0] */                    //u(0,0) is roll according to IMU ref. frame
+    angles->y = AHRS_EKF_u.data[(1U * 1U) + 0U]; /* AHRS_EKF_u(1,0) [1] */                    //u(1,0) is pitch according to IMU ref. frame
+    angles->z = fmodf(AHRS_EKF_u.data[(2U * 1U) + 0U], constTWOPI); /* AHRS_EKF_u(2,0) [2] */ //u(2,0) is yaw according to IMU ref. frame
     if (angles->z < 0.0f) {
         angles->z += constTWOPI;
     }
 
     /* Set velocities */
-    velocities->x = ELEM(AHRS_EKF_u, 3, 0); //u(3,0) is speed along local x axis according to IMU ref. frame
-    velocities->y = ELEM(AHRS_EKF_u, 4, 0); //u(4,0) is speed along local y axis according to IMU ref. frame
-    velocities->z = ELEM(AHRS_EKF_u, 5, 0); //u(5,0) is speed along local z axis according to IMU ref. frame
+    velocities->x = AHRS_EKF_u.data[(3U * 1U) + 0U]; /* AHRS_EKF_u(3,0) [3] */ //u(3,0) is speed along local x axis according to IMU ref. frame
+    velocities->y = AHRS_EKF_u.data[(4U * 1U) + 0U]; /* AHRS_EKF_u(4,0) [4] */ //u(4,0) is speed along local y axis according to IMU ref. frame
+    velocities->z = AHRS_EKF_u.data[(5U * 1U) + 0U]; /* AHRS_EKF_u(5,0) [5] */ //u(5,0) is speed along local z axis according to IMU ref. frame
 
     (void)matrixDelete(&deltaM);
     return;
@@ -354,17 +362,17 @@ void AHRS_EKF_updateMag(axis3f_t* angles, axis3f_t* velocities, axis3f_t mag) {
     float norm2 = (mag.x * mag.x) + (mag.y * mag.y) + (mag.z * mag.z);
     if (isnan(norm2) || isinf(norm2) || (norm2 <= 0.0f)) {
         /* Set angles */
-        angles->x = ELEM(AHRS_EKF_u, 0, 0);                    //u(0,0) is roll according to IMU ref. frame
-        angles->y = ELEM(AHRS_EKF_u, 1, 0);                    //u(1,0) is pitch according to IMU ref. frame
-        angles->z = fmodf(ELEM(AHRS_EKF_u, 2, 0), constTWOPI); //u(2,0) is yaw according to IMU ref. frame
+        angles->x = AHRS_EKF_u.data[(0U * 1U) + 0U]; /* AHRS_EKF_u(0,0) [0] */                    //u(0,0) is roll according to IMU ref. frame
+        angles->y = AHRS_EKF_u.data[(1U * 1U) + 0U]; /* AHRS_EKF_u(1,0) [1] */                    //u(1,0) is pitch according to IMU ref. frame
+        angles->z = fmodf(AHRS_EKF_u.data[(2U * 1U) + 0U], constTWOPI); /* AHRS_EKF_u(2,0) [2] */ //u(2,0) is yaw according to IMU ref. frame
         if (angles->z < 0.0f) {
             angles->z += constTWOPI;
         }
 
         /* Set velocities */
-        velocities->x = ELEM(AHRS_EKF_u, 3, 0); //u(3,0) is speed along local x axis according to IMU ref. frame
-        velocities->y = ELEM(AHRS_EKF_u, 4, 0); //u(4,0) is speed along local y axis according to IMU ref. frame
-        velocities->z = ELEM(AHRS_EKF_u, 5, 0); //u(5,0) is speed along local z axis according to IMU ref. frame
+        velocities->x = AHRS_EKF_u.data[(3U * 1U) + 0U]; /* AHRS_EKF_u(3,0) [3] */ //u(3,0) is speed along local x axis according to IMU ref. frame
+        velocities->y = AHRS_EKF_u.data[(4U * 1U) + 0U]; /* AHRS_EKF_u(4,0) [4] */ //u(4,0) is speed along local y axis according to IMU ref. frame
+        velocities->z = AHRS_EKF_u.data[(5U * 1U) + 0U]; /* AHRS_EKF_u(5,0) [5] */ //u(5,0) is speed along local z axis according to IMU ref. frame
 
         return;
     }
@@ -382,33 +390,33 @@ void AHRS_EKF_updateMag(axis3f_t* angles, axis3f_t* velocities, axis3f_t mag) {
     mag.z *= invNorm;
 
     /* Trig functions */
-    float sInc = SIN(ELEM(AHRS_EKF_u, 8, 0));
-    float cInc = COS(ELEM(AHRS_EKF_u, 8, 0));
-    float sPhi = SIN(ELEM(AHRS_EKF_u, 0, 0));
-    float cPhi = COS(ELEM(AHRS_EKF_u, 0, 0));
-    float sTheta = SIN(ELEM(AHRS_EKF_u, 1, 0));
-    float cTheta = COS(ELEM(AHRS_EKF_u, 1, 0));
-    float sPsi = SIN(ELEM(AHRS_EKF_u, 2, 0));
-    float cPsi = COS(ELEM(AHRS_EKF_u, 2, 0));
+    float sInc = SIN(AHRS_EKF_u.data[(8U * 1U) + 0U]);   /* AHRS_EKF_u(8,0) [8] */
+    float cInc = COS(AHRS_EKF_u.data[(8U * 1U) + 0U]);   /* AHRS_EKF_u(8,0) [8] */
+    float sPhi = SIN(AHRS_EKF_u.data[(0U * 1U) + 0U]);   /* AHRS_EKF_u(0,0) [0] */
+    float cPhi = COS(AHRS_EKF_u.data[(0U * 1U) + 0U]);   /* AHRS_EKF_u(0,0) [0] */
+    float sTheta = SIN(AHRS_EKF_u.data[(1U * 1U) + 0U]); /* AHRS_EKF_u(1,0) [1] */
+    float cTheta = COS(AHRS_EKF_u.data[(1U * 1U) + 0U]); /* AHRS_EKF_u(1,0) [1] */
+    float sPsi = SIN(AHRS_EKF_u.data[(2U * 1U) + 0U]);   /* AHRS_EKF_u(2,0) [2] */
+    float cPsi = COS(AHRS_EKF_u.data[(2U * 1U) + 0U]);   /* AHRS_EKF_u(2,0) [2] */
 
     /* C matrix */
     //_C_mag.zeros(); //zeros or not?
     float tmp1 = (cPhi * sPsi) - (cPsi * sPhi * sTheta);
-    ELEM(_C_mag, 0, 1) = (-sInc * cTheta) - (cInc * cPsi * sTheta);
-    ELEM(_C_mag, 0, 2) = -cInc * cTheta * sPsi;
-    ELEM(_C_mag, 0, 8) = (-cInc * sTheta) - (cPsi * cTheta * sInc);
-    ELEM(_C_mag, 1, 0) = (cInc * ((sPhi * sPsi) + (cPhi * cPsi * sTheta))) + (cPhi * sInc * cTheta);
-    ELEM(_C_mag, 1, 1) = (cInc * cPsi * cTheta * sPhi) - (sInc * sPhi * sTheta);
-    ELEM(_C_mag, 1, 2) = -cInc * ((cPhi * cPsi) + (sPhi * sPsi * sTheta));
-    ELEM(_C_mag, 1, 8) = (sInc * tmp1) + (cInc * cTheta * sPhi);
-    ELEM(_C_mag, 2, 0) = (cInc * tmp1) - (sInc * cTheta * sPhi);
-    ELEM(_C_mag, 2, 1) = (cInc * cPhi * cPsi * cTheta) - (cPhi * sInc * sTheta);
-    ELEM(_C_mag, 2, 2) = cInc * ((cPsi * sPhi) - (cPhi * sPsi * sTheta));
-    ELEM(_C_mag, 2, 8) = (cInc * cPhi * cTheta) - (sInc * ((sPhi * sPsi) + (cPhi * cPsi * sTheta)));
+    _C_mag.data[(0U * AHRS_EKF_STATE_SIZE) + 1U] = (-sInc * cTheta) - (cInc * cPsi * sTheta);                                  /* _C_mag(0,1) [1] */
+    _C_mag.data[(0U * AHRS_EKF_STATE_SIZE) + 2U] = -cInc * cTheta * sPsi;                                                      /* _C_mag(0,2) [2] */
+    _C_mag.data[(0U * AHRS_EKF_STATE_SIZE) + 8U] = (-cInc * sTheta) - (cPsi * cTheta * sInc);                                  /* _C_mag(0,8) [8] */
+    _C_mag.data[(1U * AHRS_EKF_STATE_SIZE) + 0U] = (cInc * ((sPhi * sPsi) + (cPhi * cPsi * sTheta))) + (cPhi * sInc * cTheta); /* _C_mag(1,0) [12] */
+    _C_mag.data[(1U * AHRS_EKF_STATE_SIZE) + 1U] = (cInc * cPsi * cTheta * sPhi) - (sInc * sPhi * sTheta);                     /* _C_mag(1,1) [13] */
+    _C_mag.data[(1U * AHRS_EKF_STATE_SIZE) + 2U] = -cInc * ((cPhi * cPsi) + (sPhi * sPsi * sTheta));                           /* _C_mag(1,2) [14] */
+    _C_mag.data[(1U * AHRS_EKF_STATE_SIZE) + 8U] = (sInc * tmp1) + (cInc * cTheta * sPhi);                                     /* _C_mag(1,8) [20] */
+    _C_mag.data[(2U * AHRS_EKF_STATE_SIZE) + 0U] = (cInc * tmp1) - (sInc * cTheta * sPhi);                                     /* _C_mag(2,0) [24] */
+    _C_mag.data[(2U * AHRS_EKF_STATE_SIZE) + 1U] = (cInc * cPhi * cPsi * cTheta) - (cPhi * sInc * sTheta);                     /* _C_mag(2,1) [25] */
+    _C_mag.data[(2U * AHRS_EKF_STATE_SIZE) + 2U] = cInc * ((cPsi * sPhi) - (cPhi * sPsi * sTheta));                            /* _C_mag(2,2) [26] */
+    _C_mag.data[(2U * AHRS_EKF_STATE_SIZE) + 8U] = (cInc * cPhi * cTheta) - (sInc * ((sPhi * sPsi) + (cPhi * cPsi * sTheta))); /* _C_mag(2,8) [32] */
 
-    ELEM(deltaM, 0, 0) = mag.x - ((cInc * cPsi * cTheta) - (sInc * sTheta));
-    ELEM(deltaM, 1, 0) = mag.y - ((sInc * cTheta * sPhi) - (cInc * tmp1));
-    ELEM(deltaM, 2, 0) = mag.z - ((cInc * ((sPhi * sPsi) + (cPhi * cPsi * sTheta))) + (cPhi * sInc * cTheta));
+    deltaM.data[(0U * 1U) + 0U] = mag.x - ((cInc * cPsi * cTheta) - (sInc * sTheta));                                   /* deltaM(0,0) [0] */
+    deltaM.data[(1U * 1U) + 0U] = mag.y - ((sInc * cTheta * sPhi) - (cInc * tmp1));                                     /* deltaM(1,0) [1] */
+    deltaM.data[(2U * 1U) + 0U] = mag.z - ((cInc * ((sPhi * sPsi) + (cPhi * cPsi * sTheta))) + (cPhi * sInc * cTheta)); /* deltaM(2,0) [2] */
 
     /* Gain matrix K */
     //_M = QuadProd(_C, _P) + _R;
@@ -419,12 +427,18 @@ void AHRS_EKF_updateMag(axis3f_t* angles, axis3f_t* velocities, axis3f_t mag) {
     (void)matrixInversed_SPD(&M_mag, &TMP2_mag); //TMP2 contains (!_M)
 
     /* Innovation gate on NIS = νᵀM⁻¹ν */
-    float d0 = ELEM(deltaM, 0, 0);
-    float d1 = ELEM(deltaM, 1, 0);
-    float d2 = ELEM(deltaM, 2, 0);
-    float nis = (d0 * ((ELEM(TMP2_mag, 0, 0) * d0) + (ELEM(TMP2_mag, 0, 1) * d1) + (ELEM(TMP2_mag, 0, 2) * d2)))
-                + (d1 * ((ELEM(TMP2_mag, 1, 0) * d0) + (ELEM(TMP2_mag, 1, 1) * d1) + (ELEM(TMP2_mag, 1, 2) * d2)))
-                + (d2 * ((ELEM(TMP2_mag, 2, 0) * d0) + (ELEM(TMP2_mag, 2, 1) * d1) + (ELEM(TMP2_mag, 2, 2) * d2)));
+    float d0 = deltaM.data[(0U * 1U) + 0U]; /* deltaM(0,0) [0] */
+    float d1 = deltaM.data[(1U * 1U) + 0U]; /* deltaM(1,0) [1] */
+    float d2 = deltaM.data[(2U * 1U) + 0U]; /* deltaM(2,0) [2] */
+    float nis = (d0
+                 * ((TMP2_mag.data[(0U * 3U) + 0U] * d0) + (TMP2_mag.data[(0U * 3U) + 1U] * d1)
+                    + (TMP2_mag.data[(0U * 3U) + 2U] * d2))) /* TMP2_mag(0,0) [0], TMP2_mag(0,1) [1], TMP2_mag(0,2) [2] */
+                + (d1
+                   * ((TMP2_mag.data[(1U * 3U) + 0U] * d0) + (TMP2_mag.data[(1U * 3U) + 1U] * d1)
+                      + (TMP2_mag.data[(1U * 3U) + 2U] * d2))) /* TMP2_mag(1,0) [3], TMP2_mag(1,1) [4], TMP2_mag(1,2) [5] */
+                + (d2
+                   * ((TMP2_mag.data[(2U * 3U) + 0U] * d0) + (TMP2_mag.data[(2U * 3U) + 1U] * d1)
+                      + (TMP2_mag.data[(2U * 3U) + 2U] * d2))); /* TMP2_mag(2,0) [6], TMP2_mag(2,1) [7], TMP2_mag(2,2) [8] */
     if (nis <= configAHRS_EKF_NIS_GATE_3DOF) {
         matrixMult(&TMP1_mag, &TMP2_mag, &K_mag);
 
@@ -443,17 +457,17 @@ void AHRS_EKF_updateMag(axis3f_t* angles, axis3f_t* velocities, axis3f_t mag) {
     }
 
     /* Set angles */
-    angles->x = ELEM(AHRS_EKF_u, 0, 0);                    //u(0,0) is roll according to IMU ref. frame
-    angles->y = ELEM(AHRS_EKF_u, 1, 0);                    //u(1,0) is pitch according to IMU ref. frame
-    angles->z = fmodf(ELEM(AHRS_EKF_u, 2, 0), constTWOPI); //u(2,0) is yaw according to IMU ref. frame
+    angles->x = AHRS_EKF_u.data[(0U * 1U) + 0U]; /* AHRS_EKF_u(0,0) [0] */                    //u(0,0) is roll according to IMU ref. frame
+    angles->y = AHRS_EKF_u.data[(1U * 1U) + 0U]; /* AHRS_EKF_u(1,0) [1] */                    //u(1,0) is pitch according to IMU ref. frame
+    angles->z = fmodf(AHRS_EKF_u.data[(2U * 1U) + 0U], constTWOPI); /* AHRS_EKF_u(2,0) [2] */ //u(2,0) is yaw according to IMU ref. frame
     if (angles->z < 0.0f) {
         angles->z += constTWOPI;
     }
 
     /* Set velocities */
-    velocities->x = ELEM(AHRS_EKF_u, 3, 0); //u(3,0) is speed along local x axis according to IMU ref. frame
-    velocities->y = ELEM(AHRS_EKF_u, 4, 0); //u(4,0) is speed along local y axis according to IMU ref. frame
-    velocities->z = ELEM(AHRS_EKF_u, 5, 0); //u(5,0) is speed along local z axis according to IMU ref. frame
+    velocities->x = AHRS_EKF_u.data[(3U * 1U) + 0U]; /* AHRS_EKF_u(3,0) [3] */ //u(3,0) is speed along local x axis according to IMU ref. frame
+    velocities->y = AHRS_EKF_u.data[(4U * 1U) + 0U]; /* AHRS_EKF_u(4,0) [4] */ //u(4,0) is speed along local y axis according to IMU ref. frame
+    velocities->z = AHRS_EKF_u.data[(5U * 1U) + 0U]; /* AHRS_EKF_u(5,0) [5] */ //u(5,0) is speed along local z axis according to IMU ref. frame
 
     (void)matrixDelete(&deltaM);
     (void)matrixDelete(&M_mag);
@@ -474,16 +488,16 @@ void AHRS_EKF_updateVelXY(axis3f_t* angles, axis3f_t* velocities, float vx, floa
     (void)matrixInit(&C_tmp, 2, AHRS_EKF_STATE_SIZE);
 
     /* R matrix */
-    ELEM(R_tmp, 0, 0) = _r_vxy / dt_s;
-    ELEM(R_tmp, 1, 1) = ELEM(R_tmp, 0, 0);
+    R_tmp.data[(0U * 2U) + 0U] = _r_vxy / dt_s;              /* R_tmp(0,0) [0] */
+    R_tmp.data[(1U * 2U) + 1U] = R_tmp.data[(0U * 2U) + 0U]; /* R_tmp(1,1) [3], R_tmp(0,0) [0] */
 
     /* C matrix */
-    ELEM(C_tmp, 0, 3) = 1.0f;
-    ELEM(C_tmp, 1, 4) = 1.0f;
+    C_tmp.data[(0U * AHRS_EKF_STATE_SIZE) + 3U] = 1.0f; /* C_tmp(0,3) [3] */
+    C_tmp.data[(1U * AHRS_EKF_STATE_SIZE) + 4U] = 1.0f; /* C_tmp(1,4) [16] */
 
     /* Delta measures */
-    ELEM(deltaM, 0, 0) = vx - ELEM(AHRS_EKF_u, 3, 0);
-    ELEM(deltaM, 1, 0) = vy - ELEM(AHRS_EKF_u, 4, 0);
+    deltaM.data[(0U * 1U) + 0U] = vx - AHRS_EKF_u.data[(3U * 1U) + 0U]; /* deltaM(0,0) [0], AHRS_EKF_u(3,0) [3] */
+    deltaM.data[(1U * 1U) + 0U] = vy - AHRS_EKF_u.data[(4U * 1U) + 0U]; /* deltaM(1,0) [1], AHRS_EKF_u(4,0) [4] */
 
     /* Gain matrix K */
     //_M = QuadProd(C_tmp,_P) + R_tmp;
@@ -494,9 +508,10 @@ void AHRS_EKF_updateVelXY(axis3f_t* angles, axis3f_t* velocities, float vx, floa
     (void)matrixInversed_SPD(&_M, &TMP2); //TMP2 contains (!_M)
 
     /* Innovation gate on NIS = νᵀM⁻¹ν */
-    float d0 = ELEM(deltaM, 0, 0);
-    float d1 = ELEM(deltaM, 1, 0);
-    float nis = (d0 * ((ELEM(TMP2, 0, 0) * d0) + (ELEM(TMP2, 0, 1) * d1))) + (d1 * ((ELEM(TMP2, 1, 0) * d0) + (ELEM(TMP2, 1, 1) * d1)));
+    float d0 = deltaM.data[(0U * 1U) + 0U]; /* deltaM(0,0) [0] */
+    float d1 = deltaM.data[(1U * 1U) + 0U]; /* deltaM(1,0) [1] */
+    float nis = (d0 * ((TMP2.data[(0U * 2U) + 0U] * d0) + (TMP2.data[(0U * 2U) + 1U] * d1)))
+                + (d1 * ((TMP2.data[(1U * 2U) + 0U] * d0) + (TMP2.data[(1U * 2U) + 1U] * d1))); /* TMP2(0,0) [0], TMP2(0,1) [1], TMP2(1,0) [2], TMP2(1,1) [3] */
     if (nis <= configAHRS_EKF_NIS_GATE_2DOF) {
         matrixMult(&TMP1, &TMP2, &_K);
 
@@ -515,17 +530,17 @@ void AHRS_EKF_updateVelXY(axis3f_t* angles, axis3f_t* velocities, float vx, floa
     }
 
     /* Set angles */
-    angles->x = ELEM(AHRS_EKF_u, 0, 0);                    //u(0,0) is roll according to IMU ref. frame
-    angles->y = ELEM(AHRS_EKF_u, 1, 0);                    //u(1,0) is pitch according to IMU ref. frame
-    angles->z = fmodf(ELEM(AHRS_EKF_u, 2, 0), constTWOPI); //u(2,0) is yaw according to IMU ref. frame
+    angles->x = AHRS_EKF_u.data[(0U * 1U) + 0U]; /* AHRS_EKF_u(0,0) [0] */                    //u(0,0) is roll according to IMU ref. frame
+    angles->y = AHRS_EKF_u.data[(1U * 1U) + 0U]; /* AHRS_EKF_u(1,0) [1] */                    //u(1,0) is pitch according to IMU ref. frame
+    angles->z = fmodf(AHRS_EKF_u.data[(2U * 1U) + 0U], constTWOPI); /* AHRS_EKF_u(2,0) [2] */ //u(2,0) is yaw according to IMU ref. frame
     if (angles->z < 0.0f) {
         angles->z += constTWOPI;
     }
 
     /* Set velocities */
-    velocities->x = ELEM(AHRS_EKF_u, 3, 0); //u(3,0) is speed along local x axis according to IMU ref. frame
-    velocities->y = ELEM(AHRS_EKF_u, 4, 0); //u(4,0) is speed along local y axis according to IMU ref. frame
-    velocities->z = ELEM(AHRS_EKF_u, 5, 0); //u(5,0) is speed along local z axis according to IMU ref. frame
+    velocities->x = AHRS_EKF_u.data[(3U * 1U) + 0U]; /* AHRS_EKF_u(3,0) [3] */ //u(3,0) is speed along local x axis according to IMU ref. frame
+    velocities->y = AHRS_EKF_u.data[(4U * 1U) + 0U]; /* AHRS_EKF_u(4,0) [4] */ //u(4,0) is speed along local y axis according to IMU ref. frame
+    velocities->z = AHRS_EKF_u.data[(5U * 1U) + 0U]; /* AHRS_EKF_u(5,0) [5] */ //u(5,0) is speed along local z axis according to IMU ref. frame
 
     (void)matrixDelete(&deltaM);
     (void)matrixDelete(&R_tmp);
@@ -543,23 +558,23 @@ void AHRS_EKF_updateVelZ(axis3f_t* angles, axis3f_t* velocities, float vz, float
     (void)matrixInit(&K, AHRS_EKF_STATE_SIZE, 1);
 
     /* C matrix */
-    ELEM(C_tmp, 0, 5) = 1.0f;
+    C_tmp.data[(0U * AHRS_EKF_STATE_SIZE) + 5U] = 1.0f; /* C_tmp(0,5) [5] */
 
     /* Delta measures */
-    float deltaM = vz - ELEM(AHRS_EKF_u, 5, 0);
+    float deltaM = vz - AHRS_EKF_u.data[(5U * 1U) + 0U]; /* AHRS_EKF_u(5,0) [5] */
 
     /* Gain matrix K (change K with _K in correction and update of P) */
     /*_M = QuadProd(C_tmp,_P) + (_r_vz / dt_s);
    _K = _P * (~C_tmp) * (!_M);*/
 
     /* Faster Gain matrix K */
-    float inv_m = 1.0f / (ELEM(_P, 5, 5) + (_r_vz / dt_s));
+    float inv_m = 1.0f / (_P.data[(5U * AHRS_EKF_STATE_SIZE) + 5U] + (_r_vz / dt_s)); /* _P(5,5) [65] */
 
     /* Innovation gate on NIS = νᵀM⁻¹ν */
     float nis = (deltaM * deltaM) * inv_m;
     if (nis <= configAHRS_EKF_NIS_GATE_1DOF) {
         for (uint8_t i = 0; i < _P.rows; i++) {
-            ELEM(K, i, 0) = ELEM(_P, i, 5) * inv_m;
+            K.data[(i * 1U) + 0U] = _P.data[(i * AHRS_EKF_STATE_SIZE) + 5U] * inv_m; /* K(i,0), _P(i,5) */
         }
 
         /* Correct state vector */
@@ -577,17 +592,17 @@ void AHRS_EKF_updateVelZ(axis3f_t* angles, axis3f_t* velocities, float vz, float
     }
 
     /* Set angles */
-    angles->x = ELEM(AHRS_EKF_u, 0, 0);                    //u(0,0) is roll according to IMU ref. frame
-    angles->y = ELEM(AHRS_EKF_u, 1, 0);                    //u(1,0) is pitch according to IMU ref. frame
-    angles->z = fmodf(ELEM(AHRS_EKF_u, 2, 0), constTWOPI); //u(2,0) is yaw according to IMU ref. frame
+    angles->x = AHRS_EKF_u.data[(0U * 1U) + 0U]; /* AHRS_EKF_u(0,0) [0] */                    //u(0,0) is roll according to IMU ref. frame
+    angles->y = AHRS_EKF_u.data[(1U * 1U) + 0U]; /* AHRS_EKF_u(1,0) [1] */                    //u(1,0) is pitch according to IMU ref. frame
+    angles->z = fmodf(AHRS_EKF_u.data[(2U * 1U) + 0U], constTWOPI); /* AHRS_EKF_u(2,0) [2] */ //u(2,0) is yaw according to IMU ref. frame
     if (angles->z < 0.0f) {
         angles->z += constTWOPI;
     }
 
     /* Set velocities */
-    velocities->x = ELEM(AHRS_EKF_u, 3, 0); //u(3,0) is speed along local x axis according to IMU ref. frame
-    velocities->y = ELEM(AHRS_EKF_u, 4, 0); //u(4,0) is speed along local y axis according to IMU ref. frame
-    velocities->z = ELEM(AHRS_EKF_u, 5, 0); //u(5,0) is speed along local z axis according to IMU ref. frame
+    velocities->x = AHRS_EKF_u.data[(3U * 1U) + 0U]; /* AHRS_EKF_u(3,0) [3] */ //u(3,0) is speed along local x axis according to IMU ref. frame
+    velocities->y = AHRS_EKF_u.data[(4U * 1U) + 0U]; /* AHRS_EKF_u(4,0) [4] */ //u(4,0) is speed along local y axis according to IMU ref. frame
+    velocities->z = AHRS_EKF_u.data[(5U * 1U) + 0U]; /* AHRS_EKF_u(5,0) [5] */ //u(5,0) is speed along local z axis according to IMU ref. frame
 
     (void)matrixDelete(&C_tmp);
     (void)matrixDelete(&K);
@@ -606,16 +621,16 @@ void AHRS_EKF_updateVelNE(axis3f_t* angles, axis3f_t* velocities, float vN, floa
     (void)matrixInit(&C_tmp, 2, AHRS_EKF_STATE_SIZE);
 
     /* R matrix */
-    ELEM(R_tmp, 0, 0) = _r_vne / dt_s;
-    ELEM(R_tmp, 1, 1) = ELEM(R_tmp, 0, 0);
+    R_tmp.data[(0U * 2U) + 0U] = _r_vne / dt_s;              /* R_tmp(0,0) [0] */
+    R_tmp.data[(1U * 2U) + 1U] = R_tmp.data[(0U * 2U) + 0U]; /* R_tmp(1,1) [3], R_tmp(0,0) [0] */
 
     /* Trig functions */
-    float sPhi = SIN(ELEM(AHRS_EKF_u, 0, 0));
-    float cPhi = COS(ELEM(AHRS_EKF_u, 0, 0));
-    float sTheta = SIN(ELEM(AHRS_EKF_u, 1, 0));
-    float cTheta = COS(ELEM(AHRS_EKF_u, 1, 0));
-    float sPsi = SIN(ELEM(AHRS_EKF_u, 2, 0));
-    float cPsi = COS(ELEM(AHRS_EKF_u, 2, 0));
+    float sPhi = SIN(AHRS_EKF_u.data[(0U * 1U) + 0U]);   /* AHRS_EKF_u(0,0) [0] */
+    float cPhi = COS(AHRS_EKF_u.data[(0U * 1U) + 0U]);   /* AHRS_EKF_u(0,0) [0] */
+    float sTheta = SIN(AHRS_EKF_u.data[(1U * 1U) + 0U]); /* AHRS_EKF_u(1,0) [1] */
+    float cTheta = COS(AHRS_EKF_u.data[(1U * 1U) + 0U]); /* AHRS_EKF_u(1,0) [1] */
+    float sPsi = SIN(AHRS_EKF_u.data[(2U * 1U) + 0U]);   /* AHRS_EKF_u(2,0) [2] */
+    float cPsi = COS(AHRS_EKF_u.data[(2U * 1U) + 0U]);   /* AHRS_EKF_u(2,0) [2] */
 
     /* C matrix */
     //C_tmp.zeros(); //zeros or not?
@@ -623,24 +638,38 @@ void AHRS_EKF_updateVelNE(axis3f_t* angles, axis3f_t* velocities, float vN, floa
     float tmp2 = (cPhi * cPsi) + (sPhi * sPsi * sTheta);
     float tmp3 = (cPhi * sPsi) - (cPsi * sPhi * sTheta);
     float tmp4 = (cPsi * sPhi) - (cPhi * sPsi * sTheta);
-    ELEM(C_tmp, 0, 0) = (ELEM(AHRS_EKF_u, 4, 0) * tmp1) + (ELEM(AHRS_EKF_u, 5, 0) * tmp3);
-    ELEM(C_tmp, 0, 1) =
-        (ELEM(AHRS_EKF_u, 5, 0) * cPhi * cPsi * cTheta) - (ELEM(AHRS_EKF_u, 3, 0) * cPsi * sTheta) + (ELEM(AHRS_EKF_u, 4, 0) * cPsi * cTheta * sPhi);
-    ELEM(C_tmp, 0, 2) = (ELEM(AHRS_EKF_u, 5, 0) * tmp4) - (ELEM(AHRS_EKF_u, 4, 0) * tmp2) - (ELEM(AHRS_EKF_u, 3, 0) * cTheta * sPsi);
-    ELEM(C_tmp, 0, 3) = cPsi * cTheta;
-    ELEM(C_tmp, 0, 4) = -tmp3;
-    ELEM(C_tmp, 0, 5) = tmp1;
-    ELEM(C_tmp, 1, 0) = (-ELEM(AHRS_EKF_u, 4, 0) * tmp4) - (ELEM(AHRS_EKF_u, 5, 0) * tmp2);
-    ELEM(C_tmp, 1, 1) =
-        (ELEM(AHRS_EKF_u, 5, 0) * cPhi * cTheta * sPsi) - (ELEM(AHRS_EKF_u, 3, 0) * sPsi * sTheta) + (ELEM(AHRS_EKF_u, 4, 0) * cTheta * sPhi * sPsi);
-    ELEM(C_tmp, 1, 2) = (ELEM(AHRS_EKF_u, 5, 0) * tmp1) - (ELEM(AHRS_EKF_u, 4, 0) * tmp3) + (ELEM(AHRS_EKF_u, 3, 0) * cPsi * cTheta);
-    ELEM(C_tmp, 1, 3) = cTheta * sPsi;
-    ELEM(C_tmp, 1, 4) = tmp2;
-    ELEM(C_tmp, 1, 5) = -tmp4;
+    C_tmp.data[(0U * AHRS_EKF_STATE_SIZE) + 0U] =
+        (AHRS_EKF_u.data[(4U * 1U) + 0U] * tmp1) + (AHRS_EKF_u.data[(5U * 1U) + 0U] * tmp3); /* C_tmp(0,0) [0], AHRS_EKF_u(4,0) [4], AHRS_EKF_u(5,0) [5] */
+    C_tmp.data[(0U * AHRS_EKF_STATE_SIZE) + 1U] =                                            /* C_tmp(0,1) [1] */
+        (AHRS_EKF_u.data[(5U * 1U) + 0U] * cPhi * cPsi * cTheta) - (AHRS_EKF_u.data[(3U * 1U) + 0U] * cPsi * sTheta)
+        + (AHRS_EKF_u.data[(4U * 1U) + 0U] * cPsi * cTheta * sPhi); /* AHRS_EKF_u(5,0) [5], AHRS_EKF_u(3,0) [3], AHRS_EKF_u(4,0) [4] */
+    C_tmp.data[(0U * AHRS_EKF_STATE_SIZE) + 2U] =
+        (AHRS_EKF_u.data[(5U * 1U) + 0U] * tmp4) - (AHRS_EKF_u.data[(4U * 1U) + 0U] * tmp2)
+        - (AHRS_EKF_u.data[(3U * 1U) + 0U] * cTheta * sPsi);     /* C_tmp(0,2) [2], AHRS_EKF_u(5,0) [5], AHRS_EKF_u(4,0) [4], AHRS_EKF_u(3,0) [3] */
+    C_tmp.data[(0U * AHRS_EKF_STATE_SIZE) + 3U] = cPsi * cTheta; /* C_tmp(0,3) [3] */
+    C_tmp.data[(0U * AHRS_EKF_STATE_SIZE) + 4U] = -tmp3;         /* C_tmp(0,4) [4] */
+    C_tmp.data[(0U * AHRS_EKF_STATE_SIZE) + 5U] = tmp1;          /* C_tmp(0,5) [5] */
+    C_tmp.data[(1U * AHRS_EKF_STATE_SIZE) + 0U] =
+        (-AHRS_EKF_u.data[(4U * 1U) + 0U] * tmp4) - (AHRS_EKF_u.data[(5U * 1U) + 0U] * tmp2); /* C_tmp(1,0) [12], AHRS_EKF_u(4,0) [4], AHRS_EKF_u(5,0) [5] */
+    C_tmp.data[(1U * AHRS_EKF_STATE_SIZE) + 1U] =                                             /* C_tmp(1,1) [13] */
+        (AHRS_EKF_u.data[(5U * 1U) + 0U] * cPhi * cTheta * sPsi) - (AHRS_EKF_u.data[(3U * 1U) + 0U] * sPsi * sTheta)
+        + (AHRS_EKF_u.data[(4U * 1U) + 0U] * cTheta * sPhi * sPsi); /* AHRS_EKF_u(5,0) [5], AHRS_EKF_u(3,0) [3], AHRS_EKF_u(4,0) [4] */
+    C_tmp.data[(1U * AHRS_EKF_STATE_SIZE) + 2U] =
+        (AHRS_EKF_u.data[(5U * 1U) + 0U] * tmp1) - (AHRS_EKF_u.data[(4U * 1U) + 0U] * tmp3)
+        + (AHRS_EKF_u.data[(3U * 1U) + 0U] * cPsi * cTheta);     /* C_tmp(1,2) [14], AHRS_EKF_u(5,0) [5], AHRS_EKF_u(4,0) [4], AHRS_EKF_u(3,0) [3] */
+    C_tmp.data[(1U * AHRS_EKF_STATE_SIZE) + 3U] = cTheta * sPsi; /* C_tmp(1,3) [15] */
+    C_tmp.data[(1U * AHRS_EKF_STATE_SIZE) + 4U] = tmp2;          /* C_tmp(1,4) [16] */
+    C_tmp.data[(1U * AHRS_EKF_STATE_SIZE) + 5U] = -tmp4;         /* C_tmp(1,5) [17] */
 
     /* Delta measures */
-    ELEM(deltaM, 0, 0) = vN - ((ELEM(AHRS_EKF_u, 5, 0) * tmp1) - (ELEM(AHRS_EKF_u, 4, 0) * tmp3) + (ELEM(AHRS_EKF_u, 3, 0) * cPsi * cTheta));
-    ELEM(deltaM, 1, 0) = vE - ((ELEM(AHRS_EKF_u, 4, 0) * tmp2) - (ELEM(AHRS_EKF_u, 5, 0) * tmp4) + (ELEM(AHRS_EKF_u, 3, 0) * cTheta * sPsi));
+    deltaM.data[(0U * 1U) + 0U] =
+        vN
+        - ((AHRS_EKF_u.data[(5U * 1U) + 0U] * tmp1) - (AHRS_EKF_u.data[(4U * 1U) + 0U] * tmp3)
+           + (AHRS_EKF_u.data[(3U * 1U) + 0U] * cPsi * cTheta)); /* deltaM(0,0) [0], AHRS_EKF_u(5,0) [5], AHRS_EKF_u(4,0) [4], AHRS_EKF_u(3,0) [3] */
+    deltaM.data[(1U * 1U) + 0U] =
+        vE
+        - ((AHRS_EKF_u.data[(4U * 1U) + 0U] * tmp2) - (AHRS_EKF_u.data[(5U * 1U) + 0U] * tmp4)
+           + (AHRS_EKF_u.data[(3U * 1U) + 0U] * cTheta * sPsi)); /* deltaM(1,0) [1], AHRS_EKF_u(4,0) [4], AHRS_EKF_u(5,0) [5], AHRS_EKF_u(3,0) [3] */
 
     /* Gain matrix K */
     //_M = QuadProd(C_tmp,_P) + R_tmp;
@@ -651,9 +680,10 @@ void AHRS_EKF_updateVelNE(axis3f_t* angles, axis3f_t* velocities, float vN, floa
     (void)matrixInversed_SPD(&_M, &TMP2); //TMP2 contains (!_M)
 
     /* Innovation gate on NIS = νᵀM⁻¹ν */
-    float d0 = ELEM(deltaM, 0, 0);
-    float d1 = ELEM(deltaM, 1, 0);
-    float nis = (d0 * ((ELEM(TMP2, 0, 0) * d0) + (ELEM(TMP2, 0, 1) * d1))) + (d1 * ((ELEM(TMP2, 1, 0) * d0) + (ELEM(TMP2, 1, 1) * d1)));
+    float d0 = deltaM.data[(0U * 1U) + 0U]; /* deltaM(0,0) [0] */
+    float d1 = deltaM.data[(1U * 1U) + 0U]; /* deltaM(1,0) [1] */
+    float nis = (d0 * ((TMP2.data[(0U * 2U) + 0U] * d0) + (TMP2.data[(0U * 2U) + 1U] * d1)))
+                + (d1 * ((TMP2.data[(1U * 2U) + 0U] * d0) + (TMP2.data[(1U * 2U) + 1U] * d1))); /* TMP2(0,0) [0], TMP2(0,1) [1], TMP2(1,0) [2], TMP2(1,1) [3] */
     if (nis <= configAHRS_EKF_NIS_GATE_2DOF) {
         matrixMult(&TMP1, &TMP2, &_K);
 
@@ -672,17 +702,17 @@ void AHRS_EKF_updateVelNE(axis3f_t* angles, axis3f_t* velocities, float vN, floa
     }
 
     /* Set angles */
-    angles->x = ELEM(AHRS_EKF_u, 0, 0);                    //u(0,0) is roll according to IMU ref. frame
-    angles->y = ELEM(AHRS_EKF_u, 1, 0);                    //u(1,0) is pitch according to IMU ref. frame
-    angles->z = fmodf(ELEM(AHRS_EKF_u, 2, 0), constTWOPI); //u(2,0) is yaw according to IMU ref. frame
+    angles->x = AHRS_EKF_u.data[(0U * 1U) + 0U]; /* AHRS_EKF_u(0,0) [0] */                    //u(0,0) is roll according to IMU ref. frame
+    angles->y = AHRS_EKF_u.data[(1U * 1U) + 0U]; /* AHRS_EKF_u(1,0) [1] */                    //u(1,0) is pitch according to IMU ref. frame
+    angles->z = fmodf(AHRS_EKF_u.data[(2U * 1U) + 0U], constTWOPI); /* AHRS_EKF_u(2,0) [2] */ //u(2,0) is yaw according to IMU ref. frame
     if (angles->z < 0.0f) {
         angles->z += constTWOPI;
     }
 
     /* Set velocities */
-    velocities->x = ELEM(AHRS_EKF_u, 3, 0); //u(3,0) is speed along local x axis according to IMU ref. frame
-    velocities->y = ELEM(AHRS_EKF_u, 4, 0); //u(4,0) is speed along local y axis according to IMU ref. frame
-    velocities->z = ELEM(AHRS_EKF_u, 5, 0); //u(5,0) is speed along local z axis according to IMU ref. frame
+    velocities->x = AHRS_EKF_u.data[(3U * 1U) + 0U]; /* AHRS_EKF_u(3,0) [3] */ //u(3,0) is speed along local x axis according to IMU ref. frame
+    velocities->y = AHRS_EKF_u.data[(4U * 1U) + 0U]; /* AHRS_EKF_u(4,0) [4] */ //u(4,0) is speed along local y axis according to IMU ref. frame
+    velocities->z = AHRS_EKF_u.data[(5U * 1U) + 0U]; /* AHRS_EKF_u(5,0) [5] */ //u(5,0) is speed along local z axis according to IMU ref. frame
 
     (void)matrixDelete(&deltaM);
     (void)matrixDelete(&R_tmp);
@@ -702,33 +732,39 @@ void AHRS_EKF_updateVelD(axis3f_t* angles, axis3f_t* velocities, float vD, float
     (void)matrixInit(&M, 1, 1);
 
     /* Trig functions */
-    float sPhi = SIN(ELEM(AHRS_EKF_u, 0, 0));
-    float cPhi = COS(ELEM(AHRS_EKF_u, 0, 0));
-    float sTheta = SIN(ELEM(AHRS_EKF_u, 1, 0));
-    float cTheta = COS(ELEM(AHRS_EKF_u, 1, 0));
+    float sPhi = SIN(AHRS_EKF_u.data[(0U * 1U) + 0U]);   /* AHRS_EKF_u(0,0) [0] */
+    float cPhi = COS(AHRS_EKF_u.data[(0U * 1U) + 0U]);   /* AHRS_EKF_u(0,0) [0] */
+    float sTheta = SIN(AHRS_EKF_u.data[(1U * 1U) + 0U]); /* AHRS_EKF_u(1,0) [1] */
+    float cTheta = COS(AHRS_EKF_u.data[(1U * 1U) + 0U]); /* AHRS_EKF_u(1,0) [1] */
 
     /* C matrix */
     //C_tmp.zeros(); //zeros or not?
-    ELEM(C_tmp, 0, 0) = (ELEM(AHRS_EKF_u, 4, 0) * cPhi * cTheta) - (ELEM(AHRS_EKF_u, 5, 0) * cTheta * sPhi);
-    ELEM(C_tmp, 0, 1) = (-ELEM(AHRS_EKF_u, 3, 0) * cTheta) - (ELEM(AHRS_EKF_u, 5, 0) * cPhi * sTheta) - (ELEM(AHRS_EKF_u, 4, 0) * sPhi * sTheta);
-    ELEM(C_tmp, 0, 3) = -sTheta;
-    ELEM(C_tmp, 0, 4) = cTheta * sPhi;
-    ELEM(C_tmp, 0, 5) = cPhi * cTheta;
+    C_tmp.data[(0U * AHRS_EKF_STATE_SIZE) + 0U] =
+        (AHRS_EKF_u.data[(4U * 1U) + 0U] * cPhi * cTheta)
+        - (AHRS_EKF_u.data[(5U * 1U) + 0U] * cTheta * sPhi); /* C_tmp(0,0) [0], AHRS_EKF_u(4,0) [4], AHRS_EKF_u(5,0) [5] */
+    C_tmp.data[(0U * AHRS_EKF_STATE_SIZE) + 1U] =
+        (-AHRS_EKF_u.data[(3U * 1U) + 0U] * cTheta) - (AHRS_EKF_u.data[(5U * 1U) + 0U] * cPhi * sTheta)
+        - (AHRS_EKF_u.data[(4U * 1U) + 0U] * sPhi * sTheta);     /* C_tmp(0,1) [1], AHRS_EKF_u(3,0) [3], AHRS_EKF_u(5,0) [5], AHRS_EKF_u(4,0) [4] */
+    C_tmp.data[(0U * AHRS_EKF_STATE_SIZE) + 3U] = -sTheta;       /* C_tmp(0,3) [3] */
+    C_tmp.data[(0U * AHRS_EKF_STATE_SIZE) + 4U] = cTheta * sPhi; /* C_tmp(0,4) [4] */
+    C_tmp.data[(0U * AHRS_EKF_STATE_SIZE) + 5U] = cPhi * cTheta; /* C_tmp(0,5) [5] */
 
     /* Delta measures */
-    float deltaM = vD - ((ELEM(AHRS_EKF_u, 5, 0) * cPhi * cTheta) - (ELEM(AHRS_EKF_u, 3, 0) * sTheta) + (ELEM(AHRS_EKF_u, 4, 0) * cTheta * sPhi));
+    float deltaM = vD
+                   - ((AHRS_EKF_u.data[(5U * 1U) + 0U] * cPhi * cTheta) - (AHRS_EKF_u.data[(3U * 1U) + 0U] * sTheta)
+                      + (AHRS_EKF_u.data[(4U * 1U) + 0U] * cTheta * sPhi)); /* AHRS_EKF_u(5,0) [5], AHRS_EKF_u(3,0) [3], AHRS_EKF_u(4,0) [4] */
 
     /* Gain matrix K */
     //_M = QuadProd(C_tmp,_P) + (_r_vd / dt_s);
     QuadProd(&C_tmp, &_P, &M);
-    ELEM(M, 0, 0) += (_r_vd / dt_s);
+    M.data[(0U * 1U) + 0U] += (_r_vd / dt_s); /* M(0,0) [0] */
     //K = _P * (~C_tmp) * (!_M);
 
     /* Innovation gate on NIS = νᵀM⁻¹ν */
-    float nis = (deltaM * deltaM) / ELEM(M, 0, 0);
+    float nis = (deltaM * deltaM) / M.data[(0U * 1U) + 0U]; /* M(0,0) [0] */
     if (nis <= configAHRS_EKF_NIS_GATE_1DOF) {
         matrixMult_rhsT(&_P, &C_tmp, &K);
-        matrixMultScalar(&K, 1.0f / ELEM(M, 0, 0), &K);
+        matrixMultScalar(&K, 1.0f / M.data[(0U * 1U) + 0U], &K); /* M(0,0) [0] */
 
         /* Correct state vector */
         //u += K * deltaM;
@@ -745,17 +781,17 @@ void AHRS_EKF_updateVelD(axis3f_t* angles, axis3f_t* velocities, float vD, float
     }
 
     /* Set angles */
-    angles->x = ELEM(AHRS_EKF_u, 0, 0);                    //u(0,0) is roll according to IMU ref. frame
-    angles->y = ELEM(AHRS_EKF_u, 1, 0);                    //u(1,0) is pitch according to IMU ref. frame
-    angles->z = fmodf(ELEM(AHRS_EKF_u, 2, 0), constTWOPI); //u(2,0) is yaw according to IMU ref. frame
+    angles->x = AHRS_EKF_u.data[(0U * 1U) + 0U]; /* AHRS_EKF_u(0,0) [0] */                    //u(0,0) is roll according to IMU ref. frame
+    angles->y = AHRS_EKF_u.data[(1U * 1U) + 0U]; /* AHRS_EKF_u(1,0) [1] */                    //u(1,0) is pitch according to IMU ref. frame
+    angles->z = fmodf(AHRS_EKF_u.data[(2U * 1U) + 0U], constTWOPI); /* AHRS_EKF_u(2,0) [2] */ //u(2,0) is yaw according to IMU ref. frame
     if (angles->z < 0.0f) {
         angles->z += constTWOPI;
     }
 
     /* Set velocities */
-    velocities->x = ELEM(AHRS_EKF_u, 3, 0); //u(3,0) is speed along local x axis according to IMU ref. frame
-    velocities->y = ELEM(AHRS_EKF_u, 4, 0); //u(4,0) is speed along local y axis according to IMU ref. frame
-    velocities->z = ELEM(AHRS_EKF_u, 5, 0); //u(5,0) is speed along local z axis according to IMU ref. frame
+    velocities->x = AHRS_EKF_u.data[(3U * 1U) + 0U]; /* AHRS_EKF_u(3,0) [3] */ //u(3,0) is speed along local x axis according to IMU ref. frame
+    velocities->y = AHRS_EKF_u.data[(4U * 1U) + 0U]; /* AHRS_EKF_u(4,0) [4] */ //u(4,0) is speed along local y axis according to IMU ref. frame
+    velocities->z = AHRS_EKF_u.data[(5U * 1U) + 0U]; /* AHRS_EKF_u(5,0) [5] */ //u(5,0) is speed along local z axis according to IMU ref. frame
 
     (void)matrixDelete(&C_tmp);
     (void)matrixDelete(&K);
@@ -766,50 +802,50 @@ void AHRS_EKF_updateVelD(axis3f_t* angles, axis3f_t* velocities, float vD, float
 
 //-----------------------------------Starting values-----------------------------------------//
 void AHRS_EKF_reset(axis3f_t* angles, axis3f_t* velocities, float phi0, float theta0, float psi0) {
-    matrixSet(&AHRS_EKF_u, 0, 0, phi0);
-    matrixSet(&AHRS_EKF_u, 1, 0, theta0);
-    matrixSet(&AHRS_EKF_u, 2, 0, psi0);
-    matrixSet(&AHRS_EKF_u, 3, 0, 0.0f);
-    matrixSet(&AHRS_EKF_u, 4, 0, 0.0f);
-    matrixSet(&AHRS_EKF_u, 5, 0, 0.0f);
-    matrixSet(&AHRS_EKF_u, 6, 0, configAHRS_EKF_C_DAMP0);
-    matrixSet(&AHRS_EKF_u, 7, 0, 0.0f);
-    matrixSet(&AHRS_EKF_u, 8, 0, configAHRS_EKF_INCL0);
-    matrixSet(&AHRS_EKF_u, 9, 0, 0.0f);
-    matrixSet(&AHRS_EKF_u, 10, 0, 0.0f);
-    matrixSet(&AHRS_EKF_u, 11, 0, 0.0f);
+    AHRS_EKF_u.data[(0U * 1U) + 0U] = phi0;                   /* AHRS_EKF_u(0,0) [0] */
+    AHRS_EKF_u.data[(1U * 1U) + 0U] = theta0;                 /* AHRS_EKF_u(1,0) [1] */
+    AHRS_EKF_u.data[(2U * 1U) + 0U] = psi0;                   /* AHRS_EKF_u(2,0) [2] */
+    AHRS_EKF_u.data[(3U * 1U) + 0U] = 0.0f;                   /* AHRS_EKF_u(3,0) [3] */
+    AHRS_EKF_u.data[(4U * 1U) + 0U] = 0.0f;                   /* AHRS_EKF_u(4,0) [4] */
+    AHRS_EKF_u.data[(5U * 1U) + 0U] = 0.0f;                   /* AHRS_EKF_u(5,0) [5] */
+    AHRS_EKF_u.data[(6U * 1U) + 0U] = configAHRS_EKF_C_DAMP0; /* AHRS_EKF_u(6,0) [6] */
+    AHRS_EKF_u.data[(7U * 1U) + 0U] = 0.0f;                   /* AHRS_EKF_u(7,0) [7] */
+    AHRS_EKF_u.data[(8U * 1U) + 0U] = configAHRS_EKF_INCL0;   /* AHRS_EKF_u(8,0) [8] */
+    AHRS_EKF_u.data[(9U * 1U) + 0U] = 0.0f;                   /* AHRS_EKF_u(9,0) [9] */
+    AHRS_EKF_u.data[(10U * 1U) + 0U] = 0.0f;                  /* AHRS_EKF_u(10,0) [10] */
+    AHRS_EKF_u.data[(11U * 1U) + 0U] = 0.0f;                  /* AHRS_EKF_u(11,0) [11] */
 
     /* Reset covariance matrix */
     AHRS_EKF_seedCovariance();
 
     /* Set angles */
-    angles->x = ELEM(AHRS_EKF_u, 0, 0);                    //u(0,0) is roll according to IMU ref. frame
-    angles->y = ELEM(AHRS_EKF_u, 1, 0);                    //u(1,0) is pitch according to IMU ref. frame
-    angles->z = fmodf(ELEM(AHRS_EKF_u, 2, 0), constTWOPI); //u(2,0) is yaw according to IMU ref. frame
+    angles->x = AHRS_EKF_u.data[(0U * 1U) + 0U]; /* AHRS_EKF_u(0,0) [0] */                    //u(0,0) is roll according to IMU ref. frame
+    angles->y = AHRS_EKF_u.data[(1U * 1U) + 0U]; /* AHRS_EKF_u(1,0) [1] */                    //u(1,0) is pitch according to IMU ref. frame
+    angles->z = fmodf(AHRS_EKF_u.data[(2U * 1U) + 0U], constTWOPI); /* AHRS_EKF_u(2,0) [2] */ //u(2,0) is yaw according to IMU ref. frame
     if (angles->z < 0.0f) {
         angles->z += constTWOPI;
     }
 
     /* Set velocities */
-    velocities->x = ELEM(AHRS_EKF_u, 3, 0); //u(3,0) is speed along local x axis according to IMU ref. frame
-    velocities->y = ELEM(AHRS_EKF_u, 4, 0); //u(4,0) is speed along local y axis according to IMU ref. frame
-    velocities->z = ELEM(AHRS_EKF_u, 5, 0); //u(5,0) is speed along local z axis according to IMU ref. frame
+    velocities->x = AHRS_EKF_u.data[(3U * 1U) + 0U]; /* AHRS_EKF_u(3,0) [3] */ //u(3,0) is speed along local x axis according to IMU ref. frame
+    velocities->y = AHRS_EKF_u.data[(4U * 1U) + 0U]; /* AHRS_EKF_u(4,0) [4] */ //u(4,0) is speed along local y axis according to IMU ref. frame
+    velocities->z = AHRS_EKF_u.data[(5U * 1U) + 0U]; /* AHRS_EKF_u(5,0) [5] */ //u(5,0) is speed along local z axis according to IMU ref. frame
 
     return;
 }
 
 //-------------------------------------Input noises------------------------------------------//
 void AHRS_EKF_setInputNoises(float gxy, float gz, float az, float c_damp, float b_az, float incl, float b_g) {
-    matrixSet(&_W, 0, 0, gxy * configAHRS_EKF_LOOP_TIME_S);
-    matrixSet(&_W, 1, 1, gxy * configAHRS_EKF_LOOP_TIME_S);
-    matrixSet(&_W, 2, 2, gz * configAHRS_EKF_LOOP_TIME_S);
-    matrixSet(&_W, 3, 3, az * configAHRS_EKF_LOOP_TIME_S);
-    matrixSet(&_W, 4, 4, c_damp * configAHRS_EKF_LOOP_TIME_S);
-    matrixSet(&_W, 5, 5, b_az * configAHRS_EKF_LOOP_TIME_S);
-    matrixSet(&_W, 6, 6, incl * configAHRS_EKF_LOOP_TIME_S);
-    matrixSet(&_W, 7, 7, b_g * configAHRS_EKF_LOOP_TIME_S);
-    matrixSet(&_W, 8, 8, b_g * configAHRS_EKF_LOOP_TIME_S);
-    matrixSet(&_W, 9, 9, b_g * configAHRS_EKF_LOOP_TIME_S);
+    _W.data[(0U * 10U) + 0U] = gxy * configAHRS_EKF_LOOP_TIME_S;    /* _W(0,0) [0] */
+    _W.data[(1U * 10U) + 1U] = gxy * configAHRS_EKF_LOOP_TIME_S;    /* _W(1,1) [11] */
+    _W.data[(2U * 10U) + 2U] = gz * configAHRS_EKF_LOOP_TIME_S;     /* _W(2,2) [22] */
+    _W.data[(3U * 10U) + 3U] = az * configAHRS_EKF_LOOP_TIME_S;     /* _W(3,3) [33] */
+    _W.data[(4U * 10U) + 4U] = c_damp * configAHRS_EKF_LOOP_TIME_S; /* _W(4,4) [44] */
+    _W.data[(5U * 10U) + 5U] = b_az * configAHRS_EKF_LOOP_TIME_S;   /* _W(5,5) [55] */
+    _W.data[(6U * 10U) + 6U] = incl * configAHRS_EKF_LOOP_TIME_S;   /* _W(6,6) [66] */
+    _W.data[(7U * 10U) + 7U] = b_g * configAHRS_EKF_LOOP_TIME_S;    /* _W(7,7) [77] */
+    _W.data[(8U * 10U) + 8U] = b_g * configAHRS_EKF_LOOP_TIME_S;    /* _W(8,8) [88] */
+    _W.data[(9U * 10U) + 9U] = b_g * configAHRS_EKF_LOOP_TIME_S;    /* _W(9,9) [99] */
 
     return;
 }
@@ -817,17 +853,17 @@ void AHRS_EKF_setInputNoises(float gxy, float gz, float az, float c_damp, float 
 //----------------------------------Output accel noises--------------------------------------//
 void AHRS_EKF_setAccelNoise(float axy) {
     float inv_loop_time_pred_update_acc_s = 1.0f / configAHRS_EKF_LOOP_TIME_S;
-    matrixSet(&_R_acc, 0, 0, axy * inv_loop_time_pred_update_acc_s);
-    matrixSet(&_R_acc, 1, 1, axy * inv_loop_time_pred_update_acc_s);
+    _R_acc.data[(0U * 2U) + 0U] = axy * inv_loop_time_pred_update_acc_s; /* _R_acc(0,0) [0] */
+    _R_acc.data[(1U * 2U) + 1U] = axy * inv_loop_time_pred_update_acc_s; /* _R_acc(1,1) [3] */
     return;
 }
 
 //-----------------------------------Output mag noises---------------------------------------//
 void AHRS_EKF_setMagNoise(float m) {
     float inv_loop_time_mag_s = 1.0f / configAHRS_EKF_MAG_UPDATE_TIME_S;
-    matrixSet(&_R_mag, 0, 0, m * inv_loop_time_mag_s);
-    matrixSet(&_R_mag, 1, 1, m * inv_loop_time_mag_s);
-    matrixSet(&_R_mag, 2, 2, m * inv_loop_time_mag_s);
+    _R_mag.data[(0U * 3U) + 0U] = m * inv_loop_time_mag_s; /* _R_mag(0,0) [0] */
+    _R_mag.data[(1U * 3U) + 1U] = m * inv_loop_time_mag_s; /* _R_mag(1,1) [4] */
+    _R_mag.data[(2U * 3U) + 2U] = m * inv_loop_time_mag_s; /* _R_mag(2,2) [8] */
     return;
 }
 
@@ -865,5 +901,5 @@ float AHRS_EKF_getStateValue(uint8_t idx) {
         return 0.0f;
     }
 
-    return matrixGet(&AHRS_EKF_u, idx, 0);
+    return AHRS_EKF_u.data[(idx * 1U) + 0U]; /* AHRS_EKF_u(idx,0) */
 }

@@ -699,15 +699,15 @@ void AHRS_VQF_updateAcc(axis3f_t acc) {
         const float q2 = accGyrQuat.q2;
         const float q3 = accGyrQuat.q3;
 
-        ELEM(_R, 0, 0) = 1.0f - (2.0f * ((q2 * q2) + (q3 * q3)));
-        ELEM(_R, 0, 1) = 2.0f * ((q2 * q1) - (q0 * q3));
-        ELEM(_R, 0, 2) = 2.0f * ((q0 * q2) + (q3 * q1));
-        ELEM(_R, 1, 0) = 2.0f * ((q0 * q3) + (q2 * q1));
-        ELEM(_R, 1, 1) = 1.0f - (2.0f * ((q1 * q1) + (q3 * q3)));
-        ELEM(_R, 1, 2) = 2.0f * ((q2 * q3) - (q1 * q0));
-        ELEM(_R, 2, 0) = 2.0f * ((q3 * q1) - (q0 * q2));
-        ELEM(_R, 2, 1) = 2.0f * ((q0 * q1) + (q3 * q2));
-        ELEM(_R, 2, 2) = 1.0f - (2.0f * ((q1 * q1) + (q2 * q2)));
+        _R.data[(0U * 3U) + 0U] = 1.0f - (2.0f * ((q2 * q2) + (q3 * q3))); /* _R(0,0) [0] */
+        _R.data[(0U * 3U) + 1U] = 2.0f * ((q2 * q1) - (q0 * q3));          /* _R(0,1) [1] */
+        _R.data[(0U * 3U) + 2U] = 2.0f * ((q0 * q2) + (q3 * q1));          /* _R(0,2) [2] */
+        _R.data[(1U * 3U) + 0U] = 2.0f * ((q0 * q3) + (q2 * q1));          /* _R(1,0) [3] */
+        _R.data[(1U * 3U) + 1U] = 1.0f - (2.0f * ((q1 * q1) + (q3 * q3))); /* _R(1,1) [4] */
+        _R.data[(1U * 3U) + 2U] = 2.0f * ((q2 * q3) - (q1 * q0));          /* _R(1,2) [5] */
+        _R.data[(2U * 3U) + 0U] = 2.0f * ((q3 * q1) - (q0 * q2));          /* _R(2,0) [6] */
+        _R.data[(2U * 3U) + 1U] = 2.0f * ((q0 * q1) + (q3 * q2));          /* _R(2,1) [7] */
+        _R.data[(2U * 3U) + 2U] = 1.0f - (2.0f * ((q1 * q1) + (q2 * q2))); /* _R(2,2) [8] */
 
         /* biasLp = (R * bias)_{x,y} */
         matrix_t biasVec = {(float*)&state.bias, 3, 1};
@@ -746,14 +746,14 @@ void AHRS_VQF_updateAcc(axis3f_t acc) {
         }
 
         /* Step 1: increase covariance even without update */
-        if (ELEM(state.biasP, 0, 0) < coeffs.biasP0) {
-            ELEM(state.biasP, 0, 0) += coeffs.biasV;
+        if (state.biasP.data[(0U * 3U) + 0U] < coeffs.biasP0) { /* state.biasP(0,0) [0] */
+            state.biasP.data[(0U * 3U) + 0U] += coeffs.biasV;   /* state.biasP(0,0) [0] */
         }
-        if (ELEM(state.biasP, 1, 1) < coeffs.biasP0) {
-            ELEM(state.biasP, 1, 1) += coeffs.biasV;
+        if (state.biasP.data[(1U * 3U) + 1U] < coeffs.biasP0) { /* state.biasP(1,1) [4] */
+            state.biasP.data[(1U * 3U) + 1U] += coeffs.biasV;   /* state.biasP(1,1) [4] */
         }
-        if (ELEM(state.biasP, 2, 2) < coeffs.biasP0) {
-            ELEM(state.biasP, 2, 2) += coeffs.biasV;
+        if (state.biasP.data[(2U * 3U) + 2U] < coeffs.biasP0) { /* state.biasP(2,2) [8] */
+            state.biasP.data[(2U * 3U) + 2U] += coeffs.biasV;   /* state.biasP(2,2) [8] */
         }
 
         if (w.x >= 0.0f) {
@@ -765,11 +765,11 @@ void AHRS_VQF_updateAcc(axis3f_t acc) {
             /* Step 2: K = P R^T inv(W + R P R^T) */
             matrixMult_rhsT(&state.biasP, &_R, &_TMP33a); /* TMP33a = P R^T */
             matrixMult(&_R, &_TMP33a, &_TMP33b);          /* TMP33b = R P R^T */
-            ELEM(_TMP33b, 0, 0) += w.x;
-            ELEM(_TMP33b, 1, 1) += w.y;
-            ELEM(_TMP33b, 2, 2) += w.z;
-            (void)matrixInversed(&_TMP33b, &_TMP33c); /* TMP33c = inv(...) */
-            matrixMult(&_TMP33a, &_TMP33c, &_TMP33d); /* TMP33d = K */
+            _TMP33b.data[(0U * 3U) + 0U] += w.x;          /* _TMP33b(0,0) [0] */
+            _TMP33b.data[(1U * 3U) + 1U] += w.y;          /* _TMP33b(1,1) [4] */
+            _TMP33b.data[(2U * 3U) + 2U] += w.z;          /* _TMP33b(2,2) [8] */
+            (void)matrixInversed(&_TMP33b, &_TMP33c);     /* TMP33c = inv(...) */
+            matrixMult(&_TMP33a, &_TMP33c, &_TMP33d);     /* TMP33d = K */
 
             /* Step 3: bias = bias + K e */
             matrixMult(&_TMP33d, &_e, &_TMP31b);
@@ -928,9 +928,12 @@ float AHRS_VQF_GetBiasEstimate(axis3f_t* bias_out) {
     }
 
     /* Upper bound on max eigenvalue (Gershgorin) and clip to biasP0 */
-    const float sum1 = (fabsf(ELEM(state.biasP, 0, 0)) + fabsf(ELEM(state.biasP, 0, 1))) + fabsf(ELEM(state.biasP, 0, 2));
-    const float sum2 = (fabsf(ELEM(state.biasP, 1, 0)) + fabsf(ELEM(state.biasP, 1, 1))) + fabsf(ELEM(state.biasP, 1, 2));
-    const float sum3 = (fabsf(ELEM(state.biasP, 2, 0)) + fabsf(ELEM(state.biasP, 2, 1))) + fabsf(ELEM(state.biasP, 2, 2));
+    const float sum1 = (fabsf(state.biasP.data[(0U * 3U) + 0U]) + fabsf(state.biasP.data[(0U * 3U) + 1U]))
+                       + fabsf(state.biasP.data[(0U * 3U) + 2U]); /* state.biasP(0,0) [0], state.biasP(0,1) [1], state.biasP(0,2) [2] */
+    const float sum2 = (fabsf(state.biasP.data[(1U * 3U) + 0U]) + fabsf(state.biasP.data[(1U * 3U) + 1U]))
+                       + fabsf(state.biasP.data[(1U * 3U) + 2U]); /* state.biasP(1,0) [3], state.biasP(1,1) [4], state.biasP(1,2) [5] */
+    const float sum3 = (fabsf(state.biasP.data[(2U * 3U) + 0U]) + fabsf(state.biasP.data[(2U * 3U) + 1U]))
+                       + fabsf(state.biasP.data[(2U * 3U) + 2U]); /* state.biasP(2,0) [6], state.biasP(2,1) [7], state.biasP(2,2) [8] */
     const float P = fminf(fmaxf(fmaxf(sum1, sum2), sum3), coeffs.biasP0);
 
     /* Convert std from 0.01 deg/s to rad/s */

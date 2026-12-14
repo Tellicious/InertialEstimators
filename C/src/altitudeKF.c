@@ -83,11 +83,11 @@
 
 /* Macros --------------------------------------------------------------------*/
 #if (configALT_TOF_DRIVER != configTOF_DISABLE) && configENABLE_ALTITUDE_KF_VELD_CORRECTION
-#define configALTITUDE_KF_NMEAS 4
+#define configALTITUDE_KF_NMEAS 4U
 #elif (configALT_TOF_DRIVER != configTOF_DISABLE) || configENABLE_ALTITUDE_KF_VELD_CORRECTION
-#define configALTITUDE_KF_NMEAS 3
+#define configALTITUDE_KF_NMEAS 3U
 #else
-#define configALTITUDE_KF_NMEAS 2
+#define configALTITUDE_KF_NMEAS 2U
 #endif
 
 /* Private variables ---------------------------------------------------------*/
@@ -310,37 +310,37 @@ void altitudeKF_init(altitudeState_t* altState, float pressGround, float tempGro
     (void)matrixInit(&tmp3, configALTITUDE_KF_NMEAS, configALTITUDE_KF_NMEAS);
     (void)matrixInit(&tmp4, configALTITUDE_KF_NMEAS, configALTITUDE_KF_NMEAS);
 
-    ELEM(A, 0, 0) = 1.0f;
-    ELEM(A, 0, 1) = configALTITUDE_KF_LOOP_TIME_S;
-    ELEM(A, 0, 2) = configALTITUDE_KF_LOOP_TIME_S * configALTITUDE_KF_LOOP_TIME_S * 0.5f;
-    ELEM(A, 0, 3) = -ELEM(A, 0, 2);
-    ELEM(A, 1, 1) = 1.0f;
-    ELEM(A, 1, 2) = configALTITUDE_KF_LOOP_TIME_S;
-    ELEM(A, 1, 3) = -configALTITUDE_KF_LOOP_TIME_S;
-    ELEM(A, 2, 2) = 1.0f;
-    ELEM(A, 3, 3) = 1.0f;
-    ELEM(B, 2, 0) = 1.0f;
-    ELEM(B, 3, 1) = 1.0f;
+    A.data[(0U * 4U) + 0U] = 1.0f;                                                                 /* A(0,0) [0] */
+    A.data[(0U * 4U) + 1U] = configALTITUDE_KF_LOOP_TIME_S;                                        /* A(0,1) [1] */
+    A.data[(0U * 4U) + 2U] = configALTITUDE_KF_LOOP_TIME_S * configALTITUDE_KF_LOOP_TIME_S * 0.5f; /* A(0,2) [2] */
+    A.data[(0U * 4U) + 3U] = -A.data[(0U * 4U) + 2U];                                              /* A(0,3) [3], A(0,2) [2] */
+    A.data[(1U * 4U) + 1U] = 1.0f;                                                                 /* A(1,1) [5] */
+    A.data[(1U * 4U) + 2U] = configALTITUDE_KF_LOOP_TIME_S;                                        /* A(1,2) [6] */
+    A.data[(1U * 4U) + 3U] = -configALTITUDE_KF_LOOP_TIME_S;                                       /* A(1,3) [7] */
+    A.data[(2U * 4U) + 2U] = 1.0f;                                                                 /* A(2,2) [10] */
+    A.data[(3U * 4U) + 3U] = 1.0f;                                                                 /* A(3,3) [15] */
+    B.data[(2U * 2U) + 0U] = 1.0f;                                                                 /* B(2,0) [4] */
+    B.data[(3U * 2U) + 1U] = 1.0f;                                                                 /* B(3,1) [7] */
     // ELEM(Q, 0, 0) = 0.36f;
     // ELEM(Q, 1, 1) = 0.05f;
-    ELEM(Qe, 2, 2) = configALTITUDE_KF_AZ_STATE_NOISE * configALTITUDE_KF_LOOP_TIME_S;
-    ELEM(Qe, 3, 3) = configALTITUDE_KF_B_AZ_NOISE * configALTITUDE_KF_LOOP_TIME_S;
-    ELEM(C, 0, 0) = 1.0f;
-    ELEM(C, 1, 2) = 1.0f;
-    ELEM(R, 0, 0) = configALTITUDE_KF_H_NOISE / configALTITUDE_KF_LOOP_TIME_S;
-    ELEM(R, 1, 1) = configALTITUDE_KF_AZ_MEAS_NOISE / configALTITUDE_KF_LOOP_TIME_S;
+    Qe.data[(2U * 4U) + 2U] = configALTITUDE_KF_AZ_STATE_NOISE * configALTITUDE_KF_LOOP_TIME_S;                    /* Qe(2,2) [10] */
+    Qe.data[(3U * 4U) + 3U] = configALTITUDE_KF_B_AZ_NOISE * configALTITUDE_KF_LOOP_TIME_S;                        /* Qe(3,3) [15] */
+    C.data[(0U * 4U) + 0U] = 1.0f;                                                                                 /* C(0,0) [0] */
+    C.data[(1U * 4U) + 2U] = 1.0f;                                                                                 /* C(1,2) [6] */
+    R.data[(0U * configALTITUDE_KF_NMEAS) + 0U] = configALTITUDE_KF_H_NOISE / configALTITUDE_KF_LOOP_TIME_S;       /* R(0,0) */
+    R.data[(1U * configALTITUDE_KF_NMEAS) + 1U] = configALTITUDE_KF_AZ_MEAS_NOISE / configALTITUDE_KF_LOOP_TIME_S; /* R(1,1) */
 
 #if (configALT_TOF_DRIVER != configTOF_DISABLE) && configENABLE_ALTITUDE_KF_VELD_CORRECTION
-    ELEM(C, 2, 1) = 1.0f;
-    ELEM(C, 3, 1) = 1.0f;
-    ELEM(R, 2, 2) = configALTITUDE_KF_LIDAR_NOISE / configALTITUDE_KF_LOOP_TIME_S;
-    ELEM(R, 3, 3) = configALTITUDE_KF_VD_NOISE / configALTITUDE_KF_LOOP_TIME_S;
+    C.data[(2U * 4U) + 1U] = 1.0f;                                                                               /* C(2,1) [9] */
+    C.data[(3U * 4U) + 1U] = 1.0f;                                                                               /* C(3,1) [13] */
+    R.data[(2U * configALTITUDE_KF_NMEAS) + 2U] = configALTITUDE_KF_LIDAR_NOISE / configALTITUDE_KF_LOOP_TIME_S; /* R(2,2) */
+    R.data[(3U * configALTITUDE_KF_NMEAS) + 3U] = configALTITUDE_KF_VD_NOISE / configALTITUDE_KF_LOOP_TIME_S;    /* R(3,3) */
 #elif (configALT_TOF_DRIVER != configTOF_DISABLE)
-    ELEM(C, 2, 1) = 1.0f;
-    ELEM(R, 2, 2) = configALTITUDE_KF_LIDAR_NOISE / configALTITUDE_KF_LOOP_TIME_S;
+    C.data[(2U * 4U) + 1U] = 1.0f;                                                                               /* C(2,1) [9] */
+    R.data[(2U * configALTITUDE_KF_NMEAS) + 2U] = configALTITUDE_KF_LIDAR_NOISE / configALTITUDE_KF_LOOP_TIME_S; /* R(2,2) */
 #elif configENABLE_ALTITUDE_KF_VELD_CORRECTION
-    ELEM(C, 2, 1) = 1.0f;
-    ELEM(R, 2, 2) = configALTITUDE_KF_VD_NOISE / configALTITUDE_KF_LOOP_TIME_S;
+    C.data[(2U * 4U) + 1U] = 1.0f;                                                                            /* C(2,1) [9] */
+    R.data[(2U * configALTITUDE_KF_NMEAS) + 2U] = configALTITUDE_KF_VD_NOISE / configALTITUDE_KF_LOOP_TIME_S; /* R(2,2) */
 #endif
 
     matrixTrans(&A, &tmp1);
@@ -405,10 +405,10 @@ void altitudeKF_updateAccel(altitudeState_t* altState, axis3f_t accel, float b_a
     }
 
     /* Apply correction */
-    altState->alt -= matrixGet(&K, 0, 1) * delta_accelDown;
-    altState->RoC -= matrixGet(&K, 1, 1) * delta_accelDown;
-    altState->vAcc -= matrixGet(&K, 2, 1) * delta_accelDown;
-    altState->b_vAcc -= matrixGet(&K, 3, 1) * delta_accelDown;
+    altState->alt -= K.data[(0U * configALTITUDE_KF_NMEAS) + 1U] * delta_accelDown;    /* K(0,1) */
+    altState->RoC -= K.data[(1U * configALTITUDE_KF_NMEAS) + 1U] * delta_accelDown;    /* K(1,1) */
+    altState->vAcc -= K.data[(2U * configALTITUDE_KF_NMEAS) + 1U] * delta_accelDown;   /* K(2,1) */
+    altState->b_vAcc -= K.data[(3U * configALTITUDE_KF_NMEAS) + 1U] * delta_accelDown; /* K(3,1) */
 
     return;
 }
@@ -448,11 +448,11 @@ void altitudeKF_updateBaro(altitudeState_t* altState, float press, float dt_s) {
 #endif /* configENABLE_ALTITUDE_KF_GROUND_EFFECT_DETECTION */
 
     /* Apply correction */
-    delta_baroAltitude *= dt_s / configALTITUDE_KF_LOOP_TIME_S; /* Adjust for different update time (approximated) */
-    altState->alt += matrixGet(&K, 0, 0) * delta_baroAltitude;
-    altState->RoC += matrixGet(&K, 1, 0) * delta_baroAltitude;
-    altState->vAcc += matrixGet(&K, 2, 0) * delta_baroAltitude;
-    altState->b_vAcc += matrixGet(&K, 3, 0) * delta_baroAltitude;
+    delta_baroAltitude *= dt_s / configALTITUDE_KF_LOOP_TIME_S;                           /* Adjust for different update time (approximated) */
+    altState->alt += K.data[(0U * configALTITUDE_KF_NMEAS) + 0U] * delta_baroAltitude;    /* K(0,0) */
+    altState->RoC += K.data[(1U * configALTITUDE_KF_NMEAS) + 0U] * delta_baroAltitude;    /* K(1,0) */
+    altState->vAcc += K.data[(2U * configALTITUDE_KF_NMEAS) + 0U] * delta_baroAltitude;   /* K(2,0) */
+    altState->b_vAcc += K.data[(3U * configALTITUDE_KF_NMEAS) + 0U] * delta_baroAltitude; /* K(3,0) */
 
     return;
 }
@@ -472,10 +472,10 @@ void altitudeKF_updateLIDAR(altitudeState_t* altState, float ToFAlt, float dt_s)
     /* Correct with LIDAR only if calculated rate of climb is within allowed range */
     if ((fabsf(LIDAR_diff.output) <= configALTITUDE_KF_MAX_LIDAR_ROC)) {
         float delta_LIDARRoC = (LIDAR_diff.output - altState->_RoCPred) * (dt_s / configALTITUDE_KF_LOOP_TIME_S);
-        altState->alt += matrixGet(&K, 0, 2) * delta_LIDARRoC;
-        altState->RoC += matrixGet(&K, 1, 2) * delta_LIDARRoC;
-        altState->vAcc += matrixGet(&K, 2, 2) * delta_LIDARRoC;
-        altState->b_vAcc += matrixGet(&K, 3, 2) * delta_LIDARRoC;
+        altState->alt += K.data[(0U * configALTITUDE_KF_NMEAS) + 2U] * delta_LIDARRoC;    /* K(0,2) */
+        altState->RoC += K.data[(1U * configALTITUDE_KF_NMEAS) + 2U] * delta_LIDARRoC;    /* K(1,2) */
+        altState->vAcc += K.data[(2U * configALTITUDE_KF_NMEAS) + 2U] * delta_LIDARRoC;   /* K(2,2) */
+        altState->b_vAcc += K.data[(3U * configALTITUDE_KF_NMEAS) + 2U] * delta_LIDARRoC; /* K(3,2) */
     }
 }
 #endif
@@ -483,10 +483,10 @@ void altitudeKF_updateLIDAR(altitudeState_t* altState, float ToFAlt, float dt_s)
 #if configENABLE_ALTITUDE_KF_VELD_CORRECTION
 void altitudeKF_updateVelD(altitudeState_t* altState, axis3f_t velocities, axis3f_t angles, float dt_s) {
     float delta_velD = (altitudeKFVelDownCalc(velocities, angles) + altState->_RoCPred) * dt_s / configALTITUDE_KF_LOOP_TIME_S;
-    altState->alt -= matrixGet(&K, 0, configALTITUDE_KF_NMEAS - 1) * delta_velD;
-    altState->RoC -= matrixGet(&K, 1, configALTITUDE_KF_NMEAS - 1) * delta_velD;
-    altState->vAcc -= matrixGet(&K, 2, configALTITUDE_KF_NMEAS - 1) * delta_velD;
-    altState->b_vAcc -= matrixGet(&K, 3, configALTITUDE_KF_NMEAS - 1) * delta_velD;
+    altState->alt -= K.data[(0U * configALTITUDE_KF_NMEAS) + (configALTITUDE_KF_NMEAS - 1)] * delta_velD;    /* K(0,configALTITUDE_KF_NMEAS - 1) */
+    altState->RoC -= K.data[(1U * configALTITUDE_KF_NMEAS) + (configALTITUDE_KF_NMEAS - 1)] * delta_velD;    /* K(1,configALTITUDE_KF_NMEAS - 1) */
+    altState->vAcc -= K.data[(2U * configALTITUDE_KF_NMEAS) + (configALTITUDE_KF_NMEAS - 1)] * delta_velD;   /* K(2,configALTITUDE_KF_NMEAS - 1) */
+    altState->b_vAcc -= K.data[(3U * configALTITUDE_KF_NMEAS) + (configALTITUDE_KF_NMEAS - 1)] * delta_velD; /* K(3,configALTITUDE_KF_NMEAS - 1) */
 }
 #endif
 
