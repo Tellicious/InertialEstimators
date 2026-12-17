@@ -255,8 +255,9 @@ void IMU_EKF_updateAccel(axis3f_t* angles, axis3f_t* velocities, axis3f_t accel)
     QuadProd(&_C, &_P, &_M);
     matrixAdd(&_M, &_R, &_M);
     //_K = _P * (~_C) * (!_M);
-    matrixMult_rhsT(&_P, &_C, &TMP1);     //TMP1 contains _P * (~_C)
-    (void)matrixInversed_SPD(&_M, &TMP2); //TMP2 contains (!_M)
+    matrixMult_rhsT(&_P, &_C, &TMP1); //TMP1 contains _P * (~_C)
+    //(void)matrixInversed_SPD(&_M, &TMP2); //TMP2 contains (!_M)
+    (void)matrixInversed_SPD2x2(&_M, &TMP2); //TMP2 contains (!_M)
 
     /* Innovation gate on NIS = νᵀM⁻¹ν */
     float d0 = deltaM.data[(0U * 1U) + 0U]; /* deltaM(0,0) [0] */
@@ -320,8 +321,9 @@ void IMU_EKF_updateVelXY(axis3f_t* angles, axis3f_t* velocities, float vx, float
     QuadProd(&C_tmp, &_P, &_M);
     matrixAdd(&_M, &R_tmp, &_M);
     //_K = _P * (~C_tmp) * (!_M);
-    matrixMult_rhsT(&_P, &C_tmp, &TMP1);  //TMP1 contains _P * (~_C)
-    (void)matrixInversed_SPD(&_M, &TMP2); //TMP2 contains (!_M)
+    matrixMult_rhsT(&_P, &C_tmp, &TMP1); //TMP1 contains _P * (~_C)
+    //(void)matrixInversed_SPD(&_M, &TMP2); //TMP2 contains (!_M)
+    (void)matrixInversed_SPD2x2(&_M, &TMP2); //TMP2 contains (!_M)
 
     /* Innovation gate on NIS = νᵀM⁻¹ν */
     float d0 = deltaM.data[(0U * 1U) + 0U]; /* deltaM(0,0) [0] */

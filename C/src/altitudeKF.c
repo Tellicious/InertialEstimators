@@ -321,7 +321,14 @@ void altitudeKF_init(altitudeState_t* altState, float pressGround, float tempGro
     /* Calculation of K = A*P*C.'*inverse(C*H*C.'+R); */
     QuadProd(&C, &P, &tmp3);
     matrixAdd(&tmp3, &R, &tmp3);
-    (void)matrixInversed_SPD(&tmp3, &tmp4);
+    //(void)matrixInversed_SPD(&tmp3, &tmp4);
+#if (configALTITUDE_KF_NMEAS == 2U)
+    (void)matrixInversed_SPD2x2(&tmp3, &tmp4);
+#elif (configALTITUDE_KF_NMEAS == 3U)
+    (void)matrixInversed_SPD3x3(&tmp3, &tmp4);
+#else
+    (void)matrixInversed_SPD(&tmp3, &tmp4); /* 4x4: no closed form */
+#endif
     matrixMult(&A, &P, &tmp1);
     matrixMult_rhsT(&tmp1, &C, &tmp2);
     matrixMult(&tmp2, &tmp4, &K);

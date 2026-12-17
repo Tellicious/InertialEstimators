@@ -768,8 +768,9 @@ void AHRS_VQF_updateAcc(axis3f_t acc) {
             _TMP33b.data[(0U * 3U) + 0U] += w.x;          /* _TMP33b(0,0) [0] */
             _TMP33b.data[(1U * 3U) + 1U] += w.y;          /* _TMP33b(1,1) [4] */
             _TMP33b.data[(2U * 3U) + 2U] += w.z;          /* _TMP33b(2,2) [8] */
-            (void)matrixInversed(&_TMP33b, &_TMP33c);     /* TMP33c = inv(...) */
-            matrixMult(&_TMP33a, &_TMP33c, &_TMP33d);     /* TMP33d = K */
+            /* was: (void)matrixInversed(&_TMP33b, &_TMP33c); */
+            (void)matrixInversed_SPD3x3(&_TMP33b, &_TMP33c); /* TMP33c = inv(...), symmetric positive definite */
+            matrixMult(&_TMP33a, &_TMP33c, &_TMP33d);        /* TMP33d = K */
 
             /* Step 3: bias = bias + K e */
             matrixMult(&_TMP33d, &_e, &_TMP31b);

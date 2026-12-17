@@ -86,7 +86,8 @@ void AHRS_PX4_EKF_init(void) {
     matrixIdentity(&_P);
     matrixMultScalar(&_P, 200, &_P);
     matrixIdentity(&_J);
-    matrixInversed(&_J, &_Ji);
+    //matrixInversed(&_J, &_Ji);
+    (void)matrixInversed_SPD3x3(&_J, &_Ji); /* inertia matrix: symmetric positive definite */
 
     AHRS_EKF_u.data[(8U * 1U) + 0U] = -constG;                                                          /* AHRS_EKF_u(8,0) [8] */
     AHRS_EKF_u.data[(9U * 1U) + 0U] = COS(configAHRS_PX4_EKF_INCL0);                                    /* AHRS_EKF_u(9,0) [9] */
@@ -306,7 +307,8 @@ void AHRS_PX4_EKF_updateGyro(axis3f_t gyro) {
     matrixAdd(&_M, &_R_gyro, &_M);
     /* _K = _P * (~_C) * (!_M); */
     matrixMult_rhsT(&_P, &_C, &TMP1); //TMP1 contains _P * (~_C)
-    matrixInversed(&_M, &TMP2);       //TMP2 contains (!_M)
+    //matrixInversed(&_M, &TMP2);       //TMP2 contains (!_M)
+    (void)matrixInversed_SPD3x3(&_M, &TMP2); //TMP2 contains (!_M)
     matrixMult(&TMP1, &TMP2, &_K);
 
     /* Correct state vector */
@@ -348,7 +350,8 @@ void AHRS_PX4_EKF_updateAccel(axis3f_t accel) {
     matrixAdd(&_M, &_R_acc, &_M);
     /* _K = _P * (~_C) * (!_M); */
     matrixMult_rhsT(&_P, &_C, &TMP1); //TMP1 contains _P * (~_C)
-    matrixInversed(&_M, &TMP2);       //TMP2 contains (!_M)
+    //matrixInversed(&_M, &TMP2);       //TMP2 contains (!_M)
+    (void)matrixInversed_SPD3x3(&_M, &TMP2); //TMP2 contains (!_M)
     matrixMult(&TMP1, &TMP2, &_K);
 
     /* Correct state vector */
@@ -391,7 +394,8 @@ void AHRS_PX4_EKF_updateMag(axis3f_t mag) {
     matrixAdd(&_M, &_R_mag, &_M);
     /* _K = _P * (~_C) * (!_M); */
     matrixMult_rhsT(&_P, &_C, &TMP1); //TMP1 contains _P * (~_C)
-    matrixInversed(&_M, &TMP2);       //TMP2 contains (!_M)
+    //matrixInversed(&_M, &TMP2);       //TMP2 contains (!_M)
+    (void)matrixInversed_SPD3x3(&_M, &TMP2); //TMP2 contains (!_M)
     matrixMult(&TMP1, &TMP2, &_K);
 
     /* Correct state vector */
