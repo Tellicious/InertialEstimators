@@ -1,5 +1,15 @@
 # Changelog
 
+## v3.3.0
+
+**Improvements:**
+- Replaced the approximated altitude calculation branch with coefficient lookup tables
+- Refactored estimators to use direct matrix indexing instead of matrix macros
+- Changed 2x2 and 3x3 matrix inversions in the estimators to use closed-form SPD variants
+
+**Bugfix:**
+- Fixed the ground altitude reference during initialization and update
+
 ## v3.2.0
 
 **Breaking changes:**
